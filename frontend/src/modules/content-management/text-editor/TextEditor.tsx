@@ -17,10 +17,15 @@ import { TableKit } from "@tiptap/extension-table";
 import TaskList from "@tiptap/extension-task-list";
 import TaskItem from "@tiptap/extension-task-item";
 import DOMPurify from "dompurify";
+import { marked } from "marked";
+import { Slice } from "@tiptap/pm/model";
+import { DynamicMapNode, MapDialog, parseMap, type MapConfig } from "./DynamicMap";
+import { storeEditorRecovery, readEditorRecovery, removeEditorRecovery } from "../../course-management/create-course/learningDocument";
+import { hasProductCards, ProductCardNode, productDefaults, parseProduct, productUrl, productImage } from "./ProductCard";
 import styles from "./TextEditor.module.css";
 import {
   ArrowLeft, Undo2, Redo2, CloudOff, Save, Share2, BadgeCheck, Maximize2, Minimize2, Bookmark, Volume2, VolumeX, ZoomIn, ZoomOut, Tablet, Smartphone, Rows2, GraduationCap, Building2, School, Landmark, HandHeart, Award, Rocket, Blocks, PenLine,
-  SquareX, ChevronDown, Paintbrush, PanelsTopLeft, Bold, Italic, Underline, Strikethrough,
+  Scissors, SquareX, ChevronDown, Paintbrush, PanelsTopLeft, Bold, Italic, Underline, Strikethrough,
   Subscript as SubIcon, Superscript as SuperIcon, Baseline, Highlighter, Eraser,
   RemoveFormatting, Trash2, AlignLeft, AlignCenter, AlignRight, AlignJustify,
   ArrowDownAZ, List, ListOrdered, ListTree, WrapText, IndentIncrease, IndentDecrease,
@@ -31,14 +36,20 @@ import {
 
 // Reusable editor; styles are scoped by TextEditor.module.css.
 type EditorMetadata={pageStyle:CSSProperties;watermark:string;headerText:string;footerText:string;pageNumber:string;pageSettings:Record<string,string>;sources:string[];localNotes:string[]};
-export type TextEditorValue = { title: string; document: JSONContent; html: string; metadata?:EditorMetadata };
+export type TextEditorValue = { title: string; document: JSONContent; html: string; metadata?:EditorMetadata; markdown?:string; richHtml?:string };
 export type TextEditorProps = {
   documentId?: string;
   initialTitle?: string;
   initialContent?: JSONContent | string;
+  initialImportFile?: File;
+  initialMarkdown?: string;
+  markdownMode?: boolean;
+  richHtmlMode?: boolean;
+  initialRichHtml?: string;
   onChange?: (value: TextEditorValue) => void;
   onSave?: (value: TextEditorValue) => void | Promise<void>;
-  onConfirm?: (value: TextEditorValue) => void | Promise<void>;
+  onConfirm?: (value: TextEditorValue, pdf?: Blob) => void | Promise<void>;
+  generatePdfOnConfirm?: boolean;
   onBack?: () => void;
   academicContext?: AiEditorContext & { institutionName?:string; syllabusTitle?:string; syllabusVersion?:string };
   courseOutcomes?: CourseOutcomeOption[];
@@ -73,10 +84,20 @@ function proofIssues(doc:PMNode):ProofIssue[]{
   return false;
  });return result.sort((a,b)=>a.from-b.from);
 }
+const EmptyEditorHint=Extension.create({name:"nlxEmptyEditorHint",addProseMirrorPlugins(){return [new Plugin({props:{decorations(state){const first=state.doc.firstChild;if(state.doc.childCount!==1||!first||first.type.name!=="paragraph"||first.content.size!==0)return DecorationSet.empty;return DecorationSet.create(state.doc,[Decoration.node(0,first.nodeSize,{class:"nlx-empty-editor", "data-placeholder":"Start here"})]);}}})];}});
+
 const LiveProofreading=Extension.create({name:"nlxpLiveProofreading",addProseMirrorPlugins(){const build=(doc:PMNode)=>DecorationSet.create(doc,proofIssues(doc).map(x=>Decoration.inline(x.from,x.to,{class:x.kind==="spelling"?"nlx-proof-spelling":"nlx-proof-grammar",title:"Suggested: "+x.replacement})));return [new Plugin<DecorationSet>({state:{init:(_,state)=>build(state.doc),apply:(tr,old)=>tr.docChanged?build(tr.doc):old},props:{decorations(state){return this.getState(state);}}})];}});
 
 const TABS = ["File", "Editors", "Insert", "Style", "Page", "Source", "Test", "Reports", "View", "AI Hub", "User Guide"] as const;
 type Tab = (typeof TABS)[number];
+type ContextTarget = {kind:string; pos:number; type:string};
+function contextualTarget(node:PMNode,pos:number):ContextTarget|null {
+  const type=node.type.name;
+  const names:Record<string,string>={image:"Picture Format",table:"Table Design",nlxpMedia:node.attrs.kind==="audio"?"Audio Format":"Video Format",nlxpEquation:"Equation Design",codeBlock:"Code Format",nlxpAcademicBlock:"Report Design",nlxpSmartArt:"SmartArt Format",blockquote:"Callout Format",nlxpDynamicMap:"Map Settings",nlxpProductCard:"Card Design",nlxpReferenceBlock:String(node.attrs.kind||"Reference")+" Tools",nlxpPageBreak:"Page Break"};
+  if(type==="nlxpActivity"){const a=activityData(node.attrs.payload);return {kind:(a?.kind||"Activity")+" Design",pos,type};}
+  return names[type]?{kind:names[type],pos,type}:null;
+}
+
 
 type RibbonItem = [string, LucideIcon, string[]];
 type RibbonRows = RibbonItem[][][];
@@ -138,12 +159,18 @@ function TocGallery({initial,onApply,onClose}:{initial:TocConfig;onApply:(v:TocC
 }
 const RIBBONS: Partial<Record<Tab, RibbonRows>> = {
  File: [
-  [[ ["New",FilePlus,["Document","From Template"]],["Open",FolderOpen,["Recent","Browse","Continue Last Draft","Recover Unsaved Changes"]],["Save",Save,["Save","Save As","Autosave Status"]],["Template",PanelsTopLeft,["Browse Templates","Course Template","Lesson Template","TOC Template","Research Template","Project Template","Report Template","Assignment Template","Lab Template","Syllabus Template","Case Study Template","Lesson Plan Template","Unit Plan Template","Assessment Blueprint Template","Rubric Template","CLO Table Template","Weekly Plan Template","Reading List Template","Approval Note Template","Syllabus – Unit-wise","Syllabus – Module-wise","Syllabus – Chapter-wise","Syllabus – Topic-wise","Syllabus – Custom","Apply","Save as Template","Manage Templates"]] ],[ ["Import",Download,["DOCX","PDF","TXT","HTML","Markdown"]],["Export",Upload,["DOCX","PDF","TXT","HTML"]],["Print",Printer,["Print","Print Preview"]] ]],
-  [[ ["Versions",History,["History","Create Checkpoint","Compare Versions","Original Source"]],["Rename",Pencil,["Rename Document"]],["Reuse",Copy,["Duplicate","Copy Content"]] ],[ ["Archive",Archive,[]],["Delete",Trash2,["Move to Trash","View Deleted Items","Restore Archived Content"]] ]]
+  [[["New",FilePlus,["Document","From Template"]],["Open",FolderOpen,["Recent","Browse","Continue Last Draft","Recover Unsaved Changes"]],["Save",Save,["Save","Save As","Autosave Status"]],["Reuse",Copy,["Duplicate","Copy Content"]]],[["Template",PanelsTopLeft,["Browse Templates","Course Template","Lesson Template","TOC Template","Research Template","Project Template","Report Template","Assignment Template","Lab Template","Syllabus Template","Case Study Template","Lesson Plan Template","Unit Plan Template","Assessment Blueprint Template","Rubric Template","CLO Table Template","Weekly Plan Template","Reading List Template","Approval Note Template","Syllabus – Unit-wise","Syllabus – Module-wise","Syllabus – Chapter-wise","Syllabus – Topic-wise","Syllabus – Custom","Apply","Save as Template","Manage Templates"]],["Versions",History,["History","Create Checkpoint","Compare Versions","Original Source"]],["Rename",Pencil,["Rename Document"]]]],
+  [[["Import",Download,["DOCX","PDF","TXT","HTML","Markdown"]],["Export",Upload,["DOCX","PDF","TXT","HTML"]],["Print",Printer,["Print","Print Preview"]]],[["Archive",Archive,[]],["Delete",Trash2,["Move to Trash","View Deleted Items","Restore Archived Content"]]]]
  ],
  Insert: [
-  [[ ["Basics",BookOpen,["Text","Heading","Quote","Divider","Learning Objectives","Introduction","Prerequisites","Study Time","Lesson Summary","Definition","Key Takeaways"]],["Table",Table2,["Insert Table","Update Table","Merge Cells","Split Cell","Add Row Above","Add Row Below","Delete Row","Add Column Left","Add Column Right","Delete Column","Header Row","Header Column","Column Width","Delete Table","Paste Spreadsheet Data","Import CSV Table"]],["Callouts",MessageSquare,["Info","Tip","Note","Warning","Caution","Best Practice","Example","Worked Example","Analogy","Explanation","Common Misconception"]],["Data",Database,["Chart","Infographic","Edit Chart / Infographic"]] ],[ ["Images",ImagePlus,["Upload","Gallery","Alternative Text","Replace","Resize","Align Left","Align Center","Align Right","Crop","Wrap Text Left","Wrap Text Right","Rotate Left 90°","Rotate Right 90°","Rotate 180°"]],["Code",Code2,["Code Block","Inline Code","Edit Code"]],["Math",Calculator,["Equation","Symbols","Edit Equation"]] ]],
-  [[ ["Resources",PlaySquare,["Audio","Video","Embed","Web Link","Email","File Link","PDF","Word","PowerPoint","Edit Media Link","Align Left","Align Center","Align Right","Resize Frame"]],["Interactive",MousePointer2,["Accordion","Tabs","Flip Cards","Edit Interactive"]],["Quiz",ClipboardCheck,["Multiple Choice","True/False","Matching","Edit Quiz"]],["Practice",Wrench,["Exercise","Reflection","Discussion","Task","Edit Practice"]] ],[ ["Scenarios",GitBranch,["Case Study","Decision","Branching","Edit Scenario"]],["Tasks",ClipboardCheck,["Assignment","Submission","Edit Task"]] ]]
+  [[['Cover Page',FileText,['Title page','Academic cover']],['Blank Page',FilePlus,['Insert']]],[['Tables',Table2,["Insert Table","Update Table","Merge Cells","Split Cell","Add Row Above","Add Row Below","Delete Row","Add Column Left","Add Column Right","Delete Column","Header Row","Header Column","Column Width","Delete Table","Paste Spreadsheet Data","Import CSV Table"]]]],
+  [[['Images',ImagePlus,["Upload","Gallery","Alternative Text","Replace","Resize","Align Left","Align Center","Align Right","Crop","Wrap Text Left","Wrap Text Right","Rotate Left 90°","Rotate Right 90°","Rotate 180°"]],['Shapes',Square,['Rectangle','Circle','Triangle','Arrow']]],[['Icons',Award,[]],['Screenshot',Monitor,['Upload screenshot']]]],
+  [[['Comments',MessageSquare,[]]]],
+  [],
+  ...([
+  [[ ["Basics",BookOpen,["Text","Heading","Quote","Divider","Learning Objectives","Introduction","Prerequisites","Study Time","Lesson Summary","Definition","Key Takeaways"]],["Table",Table2,["Insert Table","Update Table","Merge Cells","Split Cell","Add Row Above","Add Row Below","Delete Row","Add Column Left","Add Column Right","Delete Column","Header Row","Header Column","Column Width","Delete Table","Paste Spreadsheet Data","Import CSV Table"]],["Callouts",MessageSquare,["Info","Tip","Note","Warning","Caution","Best Practice","Example","Worked Example","Analogy","Explanation","Common Misconception"]],["Data",Database,["Chart","Infographic","Edit Chart / Infographic","Dynamic Map","Edit Dynamic Map","Remove Dynamic Map","Insert Product Card","Edit Product Card","Remove Product Card"]] ],[ ["Images",ImagePlus,["Upload","Gallery","Alternative Text","Replace","Resize","Align Left","Align Center","Align Right","Crop","Wrap Text Left","Wrap Text Right","Rotate Left 90°","Rotate Right 90°","Rotate 180°"]],["Code",Code2,["Code Block","Inline Code","Edit Code"]],["Math",Calculator,["Equation","Symbols","Edit Equation"]] ]],
+  [[ ["Resources",PlaySquare,["Audio","Video","Embed","Web Link","Email","File Link","PDF","Word","PowerPoint","Edit Media Link","Align Left","Align Center","Align Right","Resize Frame"]],["Interactive",MousePointer2,["Accordion","Tabs","Flip Cards","Edit Interactive"]],["Quiz",ClipboardCheck,["Multiple Choice","True/False","Matching","Edit Quiz"]] ],[ ["Practice",Wrench,["Exercise","Reflection","Discussion","Task","Edit Practice"]],["Scenarios",GitBranch,["Case Study","Decision","Branching","Edit Scenario"]],["Tasks",ClipboardCheck,["Assignment","Submission","Edit Task"]] ]]
+ ] as RibbonRows).map(group=>group.map(row=>row.filter(([label])=>label!=="Table"&&label!=="Images")))
  ],
  Style: [
   [[ ["Themes",Palette,["Light","Dark","Custom"]],["Effects",Sparkles,["Shadow","Opacity","Hover","Glow","Outline","Letter Spacing","Underline Style","Small Caps","Clear Effects"]] ],[ ["Watermark",Stamp,["Add","Edit","Remove"]] ]],
@@ -155,6 +182,7 @@ const RIBBONS: Partial<Record<Tab, RibbonRows>> = {
   [[ ["Structure",Network,["Sections","Outline","Order","Breaks"]],["Layout",LayoutGrid,["Single","Continuous","Page"]] ]]
  ],
  Source: [
+  [[ ["Markdown",Code2,["Edit Markdown Source","Import Markdown","Preview Markdown","Export Markdown","Convert to Rich Text"]],["Rich HTML5",Code2,["Edit HTML Source","Import HTML","Preview HTML","Export HTML","Convert to Rich Text"]] ]],
   [[ ["Table Content",List,["Insert","Edit","Update","Remove"]],["Citation",Quote,["Insert","Edit","Remove"]],["Manage Source",Library,["Add","Edit","Delete"]],["Bibliography",BookOpen,["Insert","Update","Remove"]] ],[ ["Note",Columns2,["Footnote","Endnote","Edit","Remove"]],["Reference Check",Columns2,["Missing","Unused"]],["Index",ListMinus,["Mark","Insert","Update","Remove"]] ]],
   [[ ["Caption",FileText,["Add","Edit","Remove","Figure","Table","Image"]],["Cross Reference",Link2,["Insert","Update","Update All","Remove"]] ],[ ["Glossary",BookOpen,["Add","Edit","Remove"]],["Attribution",CalendarClock,["Add","Edit","Remove"]] ]]
  ],
@@ -164,7 +192,10 @@ const RIBBONS: Partial<Record<Tab, RibbonRows>> = {
   [[["Zoom",ZoomIn,["Zoom In","Zoom Out","Reset"]]]]
  ],
  Reports: [
-  [[["Academic",GraduationCap,[]],["University",Landmark,[]],["College",School,[]],["School",BookOpen,[]],["Government",Landmark,[]],["NGO",HandHeart,[]],["Corporate",Building2,[]]],[["Skill Academy",Wrench,[]],["Bootcamp",Rocket,[]],["Research Paper",Search,[]],["Publishing",Library,[]],["Certificate",Award,[]],["Report",FileText,[]],["Minimal",FileText,[]]]]
+  [[["Academic",GraduationCap,[]],["University",Landmark,[]]],[["College",School,[]],["School",BookOpen,[]]]],
+  [[["Government",Landmark,[]],["NGO",HandHeart,[]]],[["Corporate",Building2,[]]]],
+  [[["Skill Academy",Wrench,[]]],[["Bootcamp",Rocket,[]]]],
+  [[["Research Paper",Search,[]],["Publishing",Library,[]],["Certificate",Award,[]]],[["Report",FileText,[]],["Minimal",FileText,[]]]]
  ],
  View: [
   [[ ["Panels",Columns2,["Properties","Media","Vertical Split","Horizontal Split"]] ],[ ["Device",Monitor,["Desktop","Tablet","Mobile"]] ]],
@@ -218,6 +249,7 @@ const GUIDE_START_CARDS = [
 ] as const;
 
 const FONTS = ["Source Serif", "Segoe UI", "Arial", "Georgia", "Times New Roman", "Verdana", "Courier New"];
+const EDITOR_FONTS = [...FONTS, "Calibri", "Cambria", "Aptos", "Arial Black", "Tahoma", "Trebuchet MS", "Helvetica", "Garamond", "Palatino Linotype", "Book Antiqua", "Century Gothic", "Consolas", "Lucida Console", "Comic Sans MS", "Impact", "Inter", "Roboto", "Open Sans", "Lato", "Montserrat", "Poppins", "Noto Sans", "Noto Serif"];
 const SIZES = [10, 11, 12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 48, 60, 72];
 
 const EDUCATION_TEMPLATES = [{"title": "Course Template", "sections": ["Course overview", "Learning outcomes", "Prerequisites", "Module outline", "Assessment strategy", "Learning resources"]}, {"title": "Lesson Template", "sections": ["Lesson overview", "Learning objectives", "Introduction", "Core concepts", "Worked example", "Practice activity", "Summary", "Knowledge check"]}, {"title": "TOC Template", "sections": ["Introduction", "Chapter 1: Background", "Chapter 2: Core concepts", "Chapter 3: Applications", "Conclusion", "References"]}, {"title": "Research Template", "sections": ["Abstract", "Introduction", "Literature review", "Research questions", "Methodology", "Results", "Discussion", "Conclusion", "References"]}, {"title": "Project Template", "sections": ["Project overview", "Objectives", "Scope", "Deliverables", "Methodology", "Timeline", "Resources", "Evaluation"]}, {"title": "Report Template", "sections": ["Executive summary", "Introduction", "Findings", "Analysis", "Recommendations", "Conclusion", "References"]}, {"title": "Assignment Template", "sections": ["Instructions", "Learning outcomes", "Tasks", "Submission requirements", "Assessment criteria"]}, {"title": "Lab Template", "sections": ["Aim", "Materials", "Safety precautions", "Procedure", "Observations", "Results", "Conclusion"]}, {"title": "Syllabus Template", "sections": ["Course information", "Learning outcomes", "Weekly schedule", "Assessment", "Policies", "Reading list"]}, {"title": "Case Study Template", "sections": ["Background", "Problem statement", "Evidence", "Analysis", "Alternatives", "Recommendations"]}, {"title": "Lesson Plan Template", "sections": ["Learning objectives", "Materials", "Teaching activities", "Assessment", "Differentiation", "Reflection"]}];
@@ -1517,6 +1549,7 @@ const ParagraphLayout = Extension.create({
         importedTextIndent: { default: null, parseHTML: el => el.style.textIndent || null, renderHTML: a => a.importedTextIndent ? { style: `text-indent:${a.importedTextIndent}` } : {} },
         nlxpCustomLineHeight: { default:null, parseHTML:el=>el.style.lineHeight||null, renderHTML:a=>a.nlxpCustomLineHeight?{style:`line-height:${a.nlxpCustomLineHeight}`} : {} },
         nlxpSpacing: { default: null, parseHTML: el => el.style.marginBottom || null, renderHTML: a => a.nlxpSpacing ? { style: `margin-bottom:${a.nlxpSpacing}` } : {} },
+        nlxpRibbonBorder: { default: null, parseHTML: el => el.getAttribute("data-nlxp-ribbon-border"), renderHTML: a => a.nlxpRibbonBorder === "all" ? { "data-nlxp-ribbon-border": "all", style: "border:1px solid currentColor" } : ["top","bottom","left","right"].includes(a.nlxpRibbonBorder) ? { "data-nlxp-ribbon-border": a.nlxpRibbonBorder, style: `border-${a.nlxpRibbonBorder}:1px solid currentColor` } : {} },
         nlxpShade: { default: null, parseHTML: el => el.style.backgroundColor || null, renderHTML: a => a.nlxpShade ? { style: `background-color:${a.nlxpShade}` } : {} },
         nlxpStyle: { default: null, parseHTML: el => el.getAttribute("data-nlxp-style"), renderHTML: a => a.nlxpStyle ? { "data-nlxp-style": a.nlxpStyle } : {} },
         nlxpDirection: { default: null, parseHTML: el => el.getAttribute("dir"), renderHTML: a => a.nlxpDirection ? { dir: a.nlxpDirection } : {} },
@@ -1798,7 +1831,7 @@ function hsvToHex(h:number,s:number,v:number){
   const f=(n:number)=>{const k=(n+h/60)%6;return Math.round(255*(v-v*s*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,"0");};
   return "#"+f(5)+f(3)+f(1);
 }
-function NeuroColor({label,value,onColor,children}:{label:string;value:string;onColor:(v:string)=>void;children?:ReactNode}){
+function NeuroColor({label,value,onColor,children,onClear}:{label:string;value:string;onColor:(v:string)=>void;children?:ReactNode;onClear?:()=>void}){
   const [open,setOpen]=useState(false),[hsv,setHsv]=useState(()=>hexToHsv(value));
   const [position,setPosition]=useState({left:8,top:8});
   const ref=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),panel=useRef<HTMLDivElement>(null);
@@ -1819,6 +1852,7 @@ function NeuroColor({label,value,onColor,children}:{label:string;value:string;on
       <input className="nlx-spectrum-hue" aria-label="Hue" type="range" min={0} max={359} step={1} value={Math.round(hsv.h)%360} onChange={e=>setHsv(old=>({...old,h:Number(e.target.value)}))}/>
       <div className="nlx-spectrum-current"><button type="button" className="nlx-tool" aria-label="Pick colour from screen" title={eye?"Pick colour from screen":"Eyedropper unavailable in this browser"} disabled={!eye} onMouseDown={e=>e.preventDefault()} onClick={async()=>{if(!eye)return;try{const result=await new eye().open();choose(result.sRGBHex);}catch{}}}><Paintbrush size={16}/></button><button type="button" className="nlx-spectrum-sample" title="Use selected colour" aria-label="Use selected colour" style={{background:picked}} onMouseDown={e=>e.preventDefault()} onClick={()=>choose(picked)}/><span>{picked.toUpperCase()}</span></div>
       <div className="nlx-palette-grid">{NEURO_COLORS.map(c=><button type="button" key={c} aria-label={c} aria-pressed={picked===c} title={c} style={{background:c}} onMouseDown={e=>e.preventDefault()} onClick={()=>choose(c)}/>)}</div>
+      {onClear&&<button type="button" className="nlx-tool nlx-shading-clear" onMouseDown={e=>e.preventDefault()} onClick={()=>{setOpen(false);onClear();}}>No shading</button>}
     </div>}
   </div>;
 }
@@ -1840,6 +1874,19 @@ function patchBlocks(editor: Editor, attributes: Record<string, unknown> | ((att
   editor.commands.focus();
 }
 
+function looksLikeHtmlSource(source:string){return /<(?:!doctype\s+html|\/?(?:html|head|body|div|section|article|h[1-6]|p|table|ul|ol|details|style|span|img|video|audio|strong|em|a|br|hr)\b)[^>]*>/i.test(source);}
+function richHtmlPreview(source:string){return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src https: data:; media-src https: data:; font-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'"><style>body{margin:24px;font:16px/1.6 Segoe UI,Arial,sans-serif;overflow-wrap:anywhere}img,video{max-width:100%}</style></head><body>${source}</body></html>`;}
+// Resolve only supported document hyperlink protocols; fragments remain internal references.
+function documentHyperlinkUrl(raw:string|null|undefined):string|null {
+  const href=raw?.trim();if(!href||href.startsWith("#"))return null;
+  try{const url=new URL(href,document.baseURI);return ["http:","https:","mailto:","tel:","ftp:"].includes(url.protocol)?url.href:null;}catch{return null;}
+}
+function openDocumentHyperlink(target:EventTarget|null,scope:Element):boolean {
+  const anchor=target instanceof Element?target.closest<HTMLAnchorElement>("a[href]:not([data-nlxp-target])"):null;
+  if(!anchor||!scope.contains(anchor)||anchor.closest("[data-nlxp-map],[data-nlxp-media],[data-nlxp-activity],[data-nlxp-product]"))return false;
+  const url=documentHyperlinkUrl(anchor.getAttribute("href"));if(!url)return false;
+  window.open(url,"_blank","noopener,noreferrer");return true;
+}
 function safeHtml(html: string) {
   const clean = DOMPurify.sanitize(html, { USE_PROFILES: { html: true, svg: true }, ADD_TAGS: ["details","summary","audio","video","button","select","option","input","textarea"], ADD_ATTR: ["controls","preload","hidden","aria-pressed","aria-label","role"], FORBID_TAGS: ["script", "iframe", "object", "embed", "form", "style"], FORBID_ATTR: ["srcset"] });
   // Rebuild trusted provider embeds after sanitization; never retain user-supplied iframe markup.
@@ -1856,6 +1903,8 @@ function safeHtml(html: string) {
 
 // Normalize external HTML through the active editor schema before strict validation.
 // Word/Markdown/HTML can contain unsupported wrappers and heading levels.
+function looksLikeMarkdown(text:string){return /^(?: {0,3}#{1,6}\s+| {0,3}[-+*]\s+| {0,3}\d+\.\s+| {0,3}\|.*\|| {0,3}`{3}| {0,3}>\s)/m.test(text);}
+function markdownToHtml(source:string):string{return safeHtml(marked.parse(source,{gfm:true,async:false}) as string);}
 function normalizeImportedHtml(editor: Editor, html: string): JSONContent {
   const container = document.createElement("div");
   container.innerHTML = safeHtml(html);
@@ -1896,6 +1945,10 @@ async function restoreWordParagraphFormatting(html:string, bytes:ArrayBuffer):Pr
   const attr=(e:Element|null,n:string)=>e?.getAttributeNS(ns,n)||null;
   const normalize=(v:string)=>v.replace(/\s+/g," ").trim();
   const styleXml=await zip.file("word/styles.xml")?.async("string");
+  const styleDoc=styleXml?parse(styleXml):null;
+  const defaultRun=styleDoc?.getElementsByTagNameNS(ns,"rPrDefault")[0];
+  const defaultProps=child(defaultRun||null,"rPr");
+  const defaultParagraph=styleDoc?Array.from(styleDoc.getElementsByTagNameNS(ns,"style")).find(e=>attr(e,"type")==="paragraph"&&attr(e,"default")==="1"):undefined;
   const stylesById=new Map<string,Element>();
   if(styleXml)for(const style of Array.from(parse(styleXml).getElementsByTagNameNS(ns,"style"))){const id=attr(style,"styleId");if(id)stylesById.set(id,style);}
   const container=document.createElement("div");container.innerHTML=safeHtml(html);
@@ -1905,9 +1958,9 @@ async function restoreWordParagraphFormatting(html:string, bytes:ArrayBuffer):Pr
   for(const para of Array.from(parse(xml).getElementsByTagNameNS(ns,"p"))){
     const key=normalize(Array.from(para.getElementsByTagNameNS(ns,"t")).map(t=>t.textContent||"").join(""));
     const el=buckets.get(key)?.shift();if(!el)continue;
-    const direct=child(para,"pPr"), chain:Element[]=[];let id=attr(child(direct,"pStyle"),"val");const seen=new Set<string>();
-    while(id&&!seen.has(id)){seen.add(id);const style=stylesById.get(id);if(!style)break;const p=child(style,"pPr");if(p)chain.unshift(p);id=attr(child(style,"basedOn"),"val");}
-    if(direct)chain.push(direct);
+    const direct=child(para,"pPr"), chain:Element[]=[];let id=attr(child(direct,"pStyle"),"val")||attr(defaultParagraph||null,"styleId");const runChain:Element[]=[];if(defaultProps)runChain.push(defaultProps);const inheritedRuns:Element[]=[];const seen=new Set<string>();
+    while(id&&!seen.has(id)){seen.add(id);const style=stylesById.get(id);if(!style)break;const p=child(style,"pPr");if(p)chain.unshift(p);const rp=child(style,"rPr");if(rp)inheritedRuns.unshift(rp);id=attr(child(style,"basedOn"),"val");}
+    runChain.push(...inheritedRuns);if(direct)chain.push(direct);
     for(const props of chain){
       const align=attr(child(props,"jc"),"val");if(align)el.style.textAlign=align==="both"?"justify":align==="start"?"left":align==="end"?"right":align;
       const ind=child(props,"ind"), spacing=child(props,"spacing");
@@ -1926,9 +1979,13 @@ async function restoreWordParagraphFormatting(html:string, bytes:ArrayBuffer):Pr
       for(const node of nodes){const start=offset,end=start+node.length;offset=end;const fragment=document.createDocumentFragment();
         for(const range of ranges){const from=Math.max(start,range.start),to=Math.min(end,range.end);if(to<=from)continue;
           const span=document.createElement("span");span.textContent=node.data.slice(from-start,to-start);const props=range.props;
-          const font=attr(child(props,"rFonts"),"ascii")||attr(child(props,"rFonts"),"hAnsi");if(font)span.style.fontFamily=font;
-          const size=Number(attr(child(props,"sz"),"val"));if(size>0)span.style.fontSize=`${size/2}pt`;
-          const color=attr(child(props,"color"),"val");if(color&&/^[0-9a-f]{6}$/i.test(color))span.style.color=`#${color}`;
+          const layers=[...runChain];const characterStyles:Element[]=[];let charId=attr(child(props,"rStyle"),"val");const visited=new Set<string>();while(charId&&!visited.has(charId)){visited.add(charId);const st=stylesById.get(charId);if(!st)break;const rp=child(st,"rPr");if(rp)characterStyles.unshift(rp);charId=attr(child(st,"basedOn"),"val");}layers.push(...characterStyles);if(props)layers.push(props);
+          const inherited=(name:string,key:string)=>{for(const layer of [...layers].reverse()){const value=attr(child(layer,name),key);if(value!==null)return value;}return null;};
+          const font=inherited("rFonts","ascii")||inherited("rFonts","hAnsi");if(font)span.style.fontFamily=font;
+          const size=Number(inherited("sz","val"));if(size>0)span.style.fontSize=`${size/2}pt`;
+          const color=inherited("color","val");if(color&&/^[0-9a-f]{6}$/i.test(color))span.style.color=`#${color}`;
+          const enabled=(name:string)=>{for(const layer of [...layers].reverse()){const node=child(layer,name);if(node)return !["0","false","off","none"].includes(attr(node,"val")||"1");}return false;};
+          if(enabled("b"))span.style.fontWeight="bold";if(enabled("i"))span.style.fontStyle="italic";if(enabled("u"))span.style.textDecoration="underline";if(enabled("strike"))span.style.textDecoration=(span.style.textDecoration+" line-through").trim();
           const sh=attr(child(props,"shd"),"fill");if(sh&&/^[0-9a-f]{6}$/i.test(sh))span.style.backgroundColor=`#${sh}`;
           const highlight=attr(child(props,"highlight"),"val");const colors:Record<string,string>={yellow:"#ffff00",green:"#00ff00",cyan:"#00ffff",magenta:"#ff00ff",blue:"#0000ff",red:"#ff0000",darkBlue:"#000080",darkCyan:"#008080",darkGreen:"#008000",darkMagenta:"#800080",darkRed:"#800000",darkYellow:"#808000",darkGray:"#808080",lightGray:"#c0c0c0",black:"#000000"};
           if(highlight&&colors[highlight]){const mark=document.createElement("mark");mark.style.backgroundColor=colors[highlight];mark.appendChild(span);fragment.appendChild(mark);}else fragment.appendChild(span.getAttribute("style")?span:document.createTextNode(span.textContent||""));
@@ -2127,14 +2184,25 @@ function PaginatedPreview({html,makePage,width,height,settingsKey,device,zoom,ma
       // Keep the existing canvas appearance, with the same physical width as
       // export. Viewport/device changes only scale the sheet, not its contents.
       const style={width,minWidth:width,maxWidth:"none",minHeight:height,height:"auto",zoom:scale,backgroundColor:page.style.backgroundColor,color:page.style.color,padding:page.style.padding,paddingTop:page.style.paddingTop,paddingRight:page.style.paddingRight,paddingBottom:page.style.paddingBottom,paddingLeft:page.style.paddingLeft,borderStyle:page.style.borderStyle,borderWidth:page.style.borderWidth,borderColor:page.style.borderColor,opacity:page.style.opacity,boxShadow:page.style.boxShadow,display:"flex",flexDirection:"column",position:"relative",boxSizing:"border-box",flexShrink:0} as CSSProperties;
-      return <div key={i} className={`nlx-canvas nlx-preview nlx-paginated-sheet ${marks?"nlx-show-marks":""} ${wrap?"":"nlx-no-wrap"}`} style={style} onClick={e=>{const a=(e.target as Element).closest?.("a[data-nlxp-target]");if(a){const target=a.getAttribute("data-nlxp-target");const scope=e.currentTarget.parentElement;const match=Array.from(scope?.querySelectorAll("[id]")||[]).find(el=>el.id===target);if(match){e.preventDefault();match.scrollIntoView({block:"center"});}}onActivity(e.target);}} dangerouslySetInnerHTML={{__html:sheet.inner}}/>;
+      return <div key={i} className={`nlx-canvas nlx-preview nlx-paginated-sheet ${marks?"nlx-show-marks":""} ${wrap?"":"nlx-no-wrap"}`} style={style} onClick={e=>{if(openDocumentHyperlink(e.target,e.currentTarget)){e.preventDefault();return;}const a=(e.target as Element).closest?.("a[data-nlxp-target]");if(a){const target=a.getAttribute("data-nlxp-target");const scope=e.currentTarget.parentElement;const match=Array.from(scope?.querySelectorAll("[id]")||[]).find(el=>el.id===target);if(match){e.preventDefault();match.scrollIntoView({block:"center"});}}onActivity(e.target);}} dangerouslySetInnerHTML={{__html:sheet.inner}}/>;
     })}
   </div>;
 }
 
-export default function TextEditor({ documentId = "standalone", initialTitle = "Untitled document", initialContent, onChange, onSave, onConfirm, onBack, onAction, onAI, academicContext, courseOutcomes=[] }: TextEditorProps) {
+export default function TextEditor({ documentId = "standalone", initialTitle = "Untitled document", initialContent, initialImportFile, initialMarkdown, markdownMode=false, initialRichHtml, richHtmlMode=false, onChange, onSave, onConfirm, generatePdfOnConfirm = false, onBack, onAction, onAI, academicContext, courseOutcomes=[] }: TextEditorProps) {
+  const [mapDialog,setMapDialog]=useState<{config?:MapConfig;pos?:number;view?:boolean}|null>(null);
   const [title, setTitle] = useState(initialTitle);
-  const [tab, setTab] = useState<Tab>("Editors");
+  const [contextTarget,setContextTarget]=useState<ContextTarget|null>(null);
+  const [contextLayout,setContextLayout]=useState(false);
+  const [tab, setTab] = useState<Tab>(markdownMode||richHtmlMode?"Source":"Editors");
+  const markdownSaved=useRef<{source:string;signature:string}|null>(initialMarkdown===undefined?null:{source:initialMarkdown,signature:JSON.stringify(initialContent)});
+  const [markdownOpen,setMarkdownOpen]=useState(false);
+  const [markdownSource,setMarkdownSource]=useState("");
+  const [markdownError,setMarkdownError]=useState("");
+  const [htmlOpen,setHtmlOpen]=useState(richHtmlMode||initialRichHtml!==undefined);
+  const [htmlSource,setHtmlSource]=useState(initialRichHtml??"");
+  const htmlFile=useRef<HTMLInputElement>(null);
+  const markdownFile=useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<ViewMode>("Edit");
   const splitEditorHost=useRef<HTMLDivElement>(null);
   const [splitAvailable,setSplitAvailable]=useState(0);
@@ -2189,6 +2257,7 @@ export default function TextEditor({ documentId = "standalone", initialTitle = "
   const [tocGallery,setTocGallery]=useState<{initial:TocConfig;apply:(v:TocConfig)=>void}|null>(null);
   const [hfGallery,setHfGallery]=useState<{kind:"Header"|"Footer";layout:string;text:string}|null>(null);
   const [styleForm,setStyleForm]=useState<StyleForm|null>(null);
+  const productUploadPending=useRef(false);const [productUploading,setProductUploading]=useState(false);
   const [styleError,setStyleError]=useState("");
   const [watermark,setWatermark] = useState("");
   const [headerText,setHeaderText] = useState("");
@@ -2226,12 +2295,41 @@ export default function TextEditor({ documentId = "standalone", initialTitle = "
   const editor = useEditor({
     immediatelyRender: false,
     shouldRerenderOnTransaction: true,
-    extensions: [StarterKit.configure({ link: { openOnClick: false, autolink: true }, heading: { levels: [1, 2, 3, 4, 5, 6] } }), TextStyleKit, TextEffects, LiveProofreading, TextAlign.configure({ types: ["heading", "paragraph"] }), Highlight.configure({ multicolor: true }), Subscript, Superscript, EditableImage.configure({ allowBase64: true }), TableKit.configure({ table: { resizable: true } }), TaskList, TaskItem.configure({ nested: true }), ParagraphLayout, ListPresentation, PageBreakNode, ReferenceBlock, SourceIndexMark, SourceLinkMark, MediaResource, LearningActivity, InlineEquation, AcademicBlock, AcademicFormatting, SmartArtBlock, SyllabusTemplateAttributes],
+    extensions: [ProductCardNode, DynamicMapNode, StarterKit.configure({ link: { openOnClick: false, autolink: true }, heading: { levels: [1, 2, 3, 4, 5, 6] } }), TextStyleKit, TextEffects, LiveProofreading, EmptyEditorHint, TextAlign.configure({ types: ["heading", "paragraph"] }), Highlight.configure({ multicolor: true }), Subscript, Superscript, EditableImage.configure({ allowBase64: true }), TableKit.configure({ table: { resizable: true } }), TaskList, TaskItem.configure({ nested: true }), ParagraphLayout, ListPresentation, PageBreakNode, ReferenceBlock, SourceIndexMark, SourceLinkMark, MediaResource, LearningActivity, InlineEquation, AcademicBlock, AcademicFormatting, SmartArtBlock, SyllabusTemplateAttributes],
     content: initialContent ?? DEFAULT_CONTENT,
-    editorProps: { attributes: { class: "nlx-document", "aria-label": "Document editor", role: "textbox", "aria-multiline": "true", spellcheck: "true" }, transformPastedHTML: html => safeHtml(html), handleDoubleClickOn: (_view,_pos,node,_nodePos,_event,direct)=>{if(!direct||!["nlxpEquation","nlxpActivity"].includes(node.type.name))return false;const a=activityData(node.attrs.payload);if(a?.kind!=="Equation")return false;setActivityBuilder({edit:true,data:a});return true;} },
+    editorProps: { attributes: { class: "nlx-document", "aria-label": "Document editor", role: "textbox", "aria-multiline": "true", spellcheck: "true" }, transformPastedHTML: html => safeHtml(html), handlePaste: (view,event)=>{const source=event.clipboardData?.getData("text/plain")||"";if(looksLikeHtmlSource(source)&&view.state.doc.textContent.trim()===""&&view.state.doc.childCount===1&&view.state.doc.firstChild?.type.name==="paragraph"){event.preventDefault();setMarkdownOpen(false);setHtmlOpen(true);setMode("Split");setTab("Source");updateRichHtml(source);return true;}if(!markdownMode||!looksLikeMarkdown(source))return false;try{const container=document.createElement("div");container.innerHTML=markdownToHtml(source);const parsed=ProseMirrorDOMParser.fromSchema(view.state.schema).parse(container);parsed.check();const whole=view.state.doc.textContent.trim()===""&&view.state.doc.childCount===1&&view.state.doc.firstChild?.type.name==="paragraph";const tr=whole?view.state.tr.replaceWith(0,view.state.doc.content.size,parsed.content):view.state.tr.replaceSelection(Slice.maxOpen(parsed.content));view.dispatch(tr.scrollIntoView());if(whole)markdownSaved.current={source,signature:JSON.stringify(view.state.doc.toJSON())};event.preventDefault();return true;}catch{event.preventDefault();setNotice("Unable to convert pasted Markdown. Use Source → Markdown to apply it.");return true;}}, handleDoubleClickOn: (view,pos,node,nodePos,event,direct)=>{
+      if(!direct||!view.editable)return false;
+      const target=event.target;if(target instanceof Element&&target.closest("button,input,textarea,select,video,audio,iframe"))return false;
+      // A normal double-click follows a text hyperlink; modifier double-click retains formatting tools.
+      if(!event.ctrlKey&&!event.metaKey&&!event.altKey&&!event.shiftKey&&target instanceof Element&&!target.closest('[contenteditable="false"]')&&openDocumentHyperlink(target,view.dom)){event.preventDefault();return true;}
+      let hit=contextualTarget(node,nodePos);
+      const $pos=view.state.doc.resolve(Math.max(0,Math.min(pos,view.state.doc.content.size)));
+      if(!hit){for(let d=$pos.depth;d>0;d--){const candidate=contextualTarget($pos.node(d),$pos.before(d));if(candidate){hit=candidate;break;}}}
+      if(!hit&&$pos.marks().some(m=>m.type.name==="link"))hit={kind:"Link Format",pos,type:"link"};
+      if(!hit){setContextLayout(false);setTab("Editors");setContextTarget({kind:"Text Format",pos,type:"text"});return false;}
+      setContextLayout(false);setContextTarget(hit);
+      const selected=view.state.doc.nodeAt(hit.pos);
+      if(selected?.isAtom&&NodeSelection.isSelectable(selected)){view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc,hit.pos)));return true;}
+      return false;
+    } },
     onUpdate: ({ editor: ed }) => { setDirty(true); setStatus("Not Saved yet"); onChange?.({ title, document: ed.getJSON(), html: ed.getHTML() }); },
   });
 
+  // Focus the rich-text body when entering Edit/Split, without stealing focus during typing or toolbar actions.
+  useEffect(()=>{
+    if(!editor||mode==="Preview"||markdownOpen||htmlOpen||tab==="User Guide")return;
+    const frame=requestAnimationFrame(()=>{if(!editor.isDestroyed)editor.commands.focus(undefined,{scrollIntoView:false});});
+    return()=>cancelAnimationFrame(frame);
+  },[editor,mode,markdownOpen,htmlOpen,tab==="User Guide"]);
+  useEffect(()=>{if(mode==="Preview"||markdownOpen||htmlOpen||tab==="User Guide")setContextTarget(null);},[mode,markdownOpen,htmlOpen,tab]);
+  useEffect(()=>{
+    if(!editor||!contextTarget)return;
+    const close=(event:PointerEvent)=>{const target=event.target;if(!(target instanceof Element))return;if(target.closest(".nlx-ribbon,.nlx-modal-backdrop,.nlx-topbar"))return;setContextTarget(null);};
+    const key=(event:KeyboardEvent)=>{if(event.key==="Escape"&&!(event.target instanceof Element&&event.target.closest(".nlx-modal-backdrop")))setContextTarget(null);};
+    const update=()=>{if(contextTarget.type!=="text"&&contextTarget.type!=="link"&&contextTarget.type!=="header"&&contextTarget.type!=="footer"&&editor.state.doc.nodeAt(contextTarget.pos)?.type.name!==contextTarget.type)setContextTarget(null);};
+    document.addEventListener("pointerdown",close);document.addEventListener("keydown",key);editor.on("transaction",update);
+    return()=>{document.removeEventListener("pointerdown",close);document.removeEventListener("keydown",key);editor.off("transaction",update);};
+  },[editor,contextTarget]);
   const mediaRoot=useRef<HTMLDivElement>(null);
   useEffect(()=>{
     const root=mediaRoot.current;if(!root||!editor)return;
@@ -2255,7 +2353,7 @@ export default function TextEditor({ documentId = "standalone", initialTitle = "
       const raw = localStorage.getItem(storageKey);
       if (raw) {
         const saved = JSON.parse(raw) as TextEditorValue;
-        if (saved.document?.type === "doc") { editor.commands.setContent(saved.document, { emitUpdate: false }); setTitle(saved.title || initialTitle); if(saved.metadata){lastMetadata.current=JSON.stringify({pageStyle:saved.metadata.pageStyle??{},watermark:saved.metadata.watermark??"",headerText:saved.metadata.headerText??"",footerText:saved.metadata.footerText??"",pageNumber:saved.metadata.pageNumber??"Hide",pageSettings:saved.metadata.pageSettings??{},sources:saved.metadata.sources??[],localNotes:saved.metadata.localNotes??[]});setPageStyle(saved.metadata.pageStyle??{});setWatermark(saved.metadata.watermark??"");setHeaderText(saved.metadata.headerText??"");setFooterText(saved.metadata.footerText??"");setPageNumber(saved.metadata.pageNumber??"Hide");setPageSettings(saved.metadata.pageSettings??{});setSources(saved.metadata.sources??[]);setLocalNotes(saved.metadata.localNotes??[]);} setStatus("Draft saved"); }
+        if (saved.document?.type === "doc") { if(saved.richHtml!==undefined){setHtmlSource(saved.richHtml);setHtmlOpen(true);setTab("Source");setMode("Split");} editor.commands.setContent(saved.document, { emitUpdate: false }); setTitle(saved.title || initialTitle); if(saved.metadata){lastMetadata.current=JSON.stringify({pageStyle:saved.metadata.pageStyle??{},watermark:saved.metadata.watermark??"",headerText:saved.metadata.headerText??"",footerText:saved.metadata.footerText??"",pageNumber:saved.metadata.pageNumber??"Hide",pageSettings:saved.metadata.pageSettings??{},sources:saved.metadata.sources??[],localNotes:saved.metadata.localNotes??[]});setPageStyle(saved.metadata.pageStyle??{});setWatermark(saved.metadata.watermark??"");setHeaderText(saved.metadata.headerText??"");setFooterText(saved.metadata.footerText??"");setPageNumber(saved.metadata.pageNumber??"Hide");setPageSettings(saved.metadata.pageSettings??{});setSources(saved.metadata.sources??[]);setLocalNotes(saved.metadata.localNotes??[]);} setStatus("Draft saved"); }
       }
     } catch { setNotice("The previous local draft could not be restored."); }
   }, [editor, initialContent, initialTitle, storageKey]);
@@ -2271,13 +2369,23 @@ export default function TextEditor({ documentId = "standalone", initialTitle = "
     window.addEventListener("beforeunload", before); return () => window.removeEventListener("beforeunload", before);
   }, [dirty]);
 
-  useEffect(()=>{if(!editor||!dirty)return;const timer=window.setTimeout(()=>{try{localStorage.setItem(storageKey+":recovery",JSON.stringify({title,document:editor.getJSON(),html:editor.getHTML(),metadata:{pageStyle,watermark,headerText,footerText,pageNumber,pageSettings,sources,localNotes}}));}catch{setNotice("Recovery copy could not be saved; storage may be full.");}},1200);return()=>window.clearTimeout(timer);},[editor,dirty,title,status,pageStyle,watermark,headerText,footerText,pageNumber,pageSettings,sources,localNotes,storageKey,editor?.state.doc]);
+  useEffect(()=>{if(!editor||!dirty)return;const timer=window.setTimeout(()=>{const value={title,document:editor.getJSON(),html:editor.getHTML(),metadata:{pageStyle,watermark,headerText,footerText,pageNumber,pageSettings,sources,localNotes}};if(hasProductCards(value.document)){void storeEditorRecovery(storageKey,value).catch(()=>setNotice("Recovery copy could not be saved."));}else{try{localStorage.setItem(storageKey+":recovery",JSON.stringify(value));}catch{setNotice("Recovery copy could not be saved; storage may be full.");}}},1200);return()=>window.clearTimeout(timer);},[editor,dirty,title,status,pageStyle,watermark,headerText,footerText,pageNumber,pageSettings,sources,localNotes,storageKey,editor?.state.doc]);
+  const importedSource = useRef<File | undefined>(undefined);
+  useEffect(() => {
+    if (!editor || !initialImportFile || importedSource.current === initialImportFile) return;
+    importedSource.current = initialImportFile;
+    void importFile(initialImportFile, true);
+  }, [editor, initialImportFile]);
+  const htmlStarted=useRef(false);
+  useEffect(()=>{if(!editor||htmlStarted.current||(!richHtmlMode&&initialRichHtml===undefined))return;htmlStarted.current=true;setHtmlSource(initialRichHtml??editor.getHTML());setHtmlOpen(true);setMode("Split");setTab("Source");},[editor,richHtmlMode,initialRichHtml]);
+  const markdownStarted=useRef(false);
+  useEffect(()=>{if(!editor||richHtmlMode||initialRichHtml!==undefined||!markdownMode||markdownStarted.current||initialImportFile)return;markdownStarted.current=true;if(editor.isEmpty||initialMarkdown!==undefined){setMarkdownSource(initialMarkdown??"");setMode("Split");setMarkdownOpen(true);}},[editor,markdownMode,initialImportFile,initialMarkdown]);
   if (!editor) return <div data-popup-tab={tab} className={`${styles.root} nlx-editor-root`} style={{ padding: 30, background: "#dfe6e9", minHeight: "100vh", fontFamily: "Segoe UI, Arial, sans-serif" }}>Loading editor…</div>;
   const chain = () => editor.chain().focus();
-  const data = (): TextEditorValue => ({ title: title.trim() || "Untitled document", document: editor.getJSON(), html: safeHtml(editor.getHTML()), metadata:{pageStyle,watermark,headerText,footerText,pageNumber,pageSettings,sources,localNotes} });
+  const data = (): TextEditorValue => ({ title: title.trim() || "Untitled document", document: editor.getJSON(), html: safeHtml(editor.getHTML()), metadata:{pageStyle,watermark,headerText,footerText,pageNumber,pageSettings,sources,localNotes}, ...(htmlOpen?{richHtml:htmlSource}:{}),...(!htmlOpen&&markdownOpen&&!markdownError&&editor.isEmpty?{markdown:markdownSource}:!htmlOpen&&markdownSaved.current?.signature===JSON.stringify(editor.getJSON())?{markdown:markdownSaved.current.source}:{}) });
   const changeTitle = (value: string) => { setTitle(value); setDirty(true); setStatus("Not Saved yet"); onChange?.({ title: value, document: editor.getJSON(), html: editor.getHTML() }); };
   const activeFont = String(editor.getAttributes("textStyle").fontFamily || "Source Serif");
-  const currentFont = FONTS.find(f => activeFont === f || FONT_CSS[f] === activeFont) ?? activeFont;
+  const currentFont = EDITOR_FONTS.find(f => activeFont === f || FONT_CSS[f] === activeFont) ?? activeFont;
   const currentSize = parseFloat(String(editor.getAttributes("textStyle").fontSize || "16")) || 16;
   const preview = mode !== "Edit";
   // Physical sizes in millimetres; custom dimensions are stored in the document metadata.
@@ -2304,20 +2412,20 @@ export default function TextEditor({ documentId = "standalone", initialTitle = "
 
 
   async function save(confirm = false) {
-    if (busy) return;
+    if (busy || (!htmlOpen && markdownOpen && markdownError)) return;
     setBusy(true);
     try {
       const value = data();
-      if (confirm && onConfirm) await onConfirm(value);
+      if (confirm && onConfirm) await onConfirm(value, generatePdfOnConfirm ? await buildPdf(value) : undefined);
       else if (onSave) await onSave(value);
       else {
         const previous = localStorage.getItem(storageKey);
         if(previous) { const history = JSON.parse(localStorage.getItem(storageKey+":history") || "[]") as TextEditorValue[]; localStorage.setItem(storageKey+":history",JSON.stringify([JSON.parse(previous),...history].slice(0,10))); }
         localStorage.setItem(storageKey, JSON.stringify(value));
       }
-      try{localStorage.removeItem(storageKey+":recovery");}catch{/* Explicit save already succeeded. */} setDirty(false); setStatus(confirm ? "Saved & confirmed" : "Draft saved");
+      try{await removeEditorRecovery(storageKey);localStorage.removeItem(storageKey+":recovery");}catch{/* Explicit save already succeeded. */} setDirty(false); setStatus(confirm ? "Saved & confirmed" : "Draft saved");
       setNotice(confirm ? (onConfirm ? "Content confirmed." : "Content confirmed locally. No backend is connected.") : (onSave ? "Draft saved." : "Draft saved in this browser."));
-    } catch { setNotice("Unable to save. Browser storage may be full or the save request failed."); }
+    } catch (error) { setNotice("Unable to save: "+(error instanceof Error?error.message:"Storage or save request failed.")); }
     finally { setBusy(false); }
   }
   function goBack() { if (dirty && !window.confirm("Leave without saving your changes?")) return; if (onBack) onBack(); else if (window.history.length > 1) window.history.back(); else window.location.assign("/"); }
@@ -2372,10 +2480,7 @@ export default function TextEditor({ documentId = "standalone", initialTitle = "
       win.addEventListener("afterprint",()=>frame.remove(),{once:true});win.focus();win.print();window.setTimeout(()=>frame.remove(),60000);
     }catch(e){frame.remove();setNotice("Print failed: "+(e instanceof Error?e.message:"Unable to print document."));}
   }
-  async function download(format: "html" | "json" | "txt" | "pdf" | "docx") {
-    try {
-      const value=data();
-      if(format==="pdf") {
+  async function buildPdf(value:TextEditorValue):Promise<Blob> {
         const [{jsPDF},{default:html2canvas}]=await Promise.all([import("jspdf"),import("html2canvas")]);
         const pdf=new jsPDF({orientation:pageSettings.Orientation==="Landscape"?"landscape":"portrait",format:[widthMm,heightMm]});
         const host=document.createElement("div");
@@ -2386,14 +2491,38 @@ export default function TextEditor({ documentId = "standalone", initialTitle = "
           for(let index=0;index<pages.length;index++){
             const page=finishPage(exportPage(pages[index],index+1),paperHeight);host.replaceChildren(page);
             await Promise.all(Array.from(page.querySelectorAll("img")).map(img=>img.decode().catch(()=>undefined)));
+            // Preserve actual hyperlinks when the formatted page is rasterized.
+            // Each wrapped line gets its own rectangle so only link text is clickable.
+            const pageBounds=page.getBoundingClientRect();
+            const links:{url:string;left:number;top:number;right:number;bottom:number}[]=[];
+            for(const anchor of page.querySelectorAll<HTMLAnchorElement>("a[href]:not([data-nlxp-target])")){
+              const url=documentHyperlinkUrl(anchor.getAttribute("href"));if(!url)continue;
+              const appearance=window.getComputedStyle(anchor);
+              if(appearance.visibility!=="visible"||appearance.display==="none")continue;
+              for(const rect of Array.from(anchor.getClientRects())){
+                const left=Math.max(0,rect.left-pageBounds.left),top=Math.max(0,rect.top-pageBounds.top);
+                const right=Math.min(pageBounds.width,rect.right-pageBounds.left),bottom=Math.min(pageBounds.height,rect.bottom-pageBounds.top);
+                if(right>left&&bottom>top)links.push({url,left,top,right,bottom});
+              }
+            }
             const canvas=await html2canvas(page,{scale:Math.min(2,12000/Math.max(page.offsetWidth,page.offsetHeight)),useCORS:true,allowTaint:false,backgroundColor:"#ffffff",logging:false,windowWidth:Math.max(document.documentElement.clientWidth,page.offsetWidth)});
             if(!canvas.width||!canvas.height)throw new Error("No renderable document content.");
             const w=pdf.internal.pageSize.getWidth(),h=pdf.internal.pageSize.getHeight();
             const factor=Math.min(w/canvas.width,h/canvas.height);
             if(index)pdf.addPage();pdf.addImage(canvas.toDataURL("image/png"),"PNG",0,0,canvas.width*factor,canvas.height*factor);
+            if(pageBounds.width>0&&pageBounds.height>0){
+              const scaleX=canvas.width*factor/pageBounds.width,scaleY=canvas.height*factor/pageBounds.height;
+              for(const link of links)pdf.link(link.left*scaleX,link.top*scaleY,(link.right-link.left)*scaleX,(link.bottom-link.top)*scaleY,{url:link.url});
+            }
           }
-          downloadBlob(pdf.output("blob"),"pdf");setNotice("Formatted PDF downloaded with automatic page breaks. External media and complex layouts may differ.");
+          return pdf.output("blob");
         }finally{host.remove();}
+  }
+  async function download(format: "html" | "json" | "txt" | "pdf" | "docx") {
+    try {
+      const value=data();
+      if(format==="pdf") {
+        downloadBlob(await buildPdf(value),"pdf");setNotice("Formatted PDF downloaded with automatic page breaks. External media and complex layouts may differ.");
         return;
       }
       if(format==="docx") {
@@ -2462,6 +2591,20 @@ export default function TextEditor({ documentId = "standalone", initialTitle = "
     });
     const tr = editor!.state.tr; for (const edit of edits.reverse()) tr.insertText(edit.text, edit.from, edit.to); editor!.view.dispatch(tr); editor!.commands.focus();
   }
+  async function clipboardAction(action: "copy" | "cut" | "paste") {
+    if (!editor || mode === "Preview" || markdownOpen || htmlOpen) { setNotice("Use the rich text Edit view for clipboard tools."); return; }
+    try {
+      const {from,to}=editor.state.selection;
+      if(action === "paste") {
+        const text=await navigator.clipboard.readText();
+        if(text) editor.chain().focus().insertContent({type:"text",text}).run();
+      } else {
+        if(from===to){setNotice("Select content first.");return;}
+        await navigator.clipboard.writeText(editor.state.doc.textBetween(from,to,"\n"));
+        if(action==="cut" && editor.state.selection.from===from && editor.state.selection.to===to) editor.chain().focus().deleteSelection().run();
+      }
+    } catch {setNotice("Clipboard unavailable. Use your keyboard clipboard shortcuts.");}
+  }
   function paintFormat() {
     if (!painter.current) {
       const { $from } = editor!.state.selection;
@@ -2473,7 +2616,7 @@ export default function TextEditor({ documentId = "standalone", initialTitle = "
   }
   function style(kind: string) {
     if (kind === "Quote") { chain().toggleBlockquote().run(); return; }
-    if (kind.startsWith("Heading")) { chain().setHeading({ level: Number(kind.slice(-1)) as 1 | 2 | 3 }).run(); patchBlocks(editor!, { nlxpStyle: null, nlxpSpacing: null }); return; }
+    if (kind.startsWith("Heading")) { chain().setHeading({ level: Number(kind.slice(-1)) as 1 | 2 | 3 | 4 | 5 | 6 }).run(); patchBlocks(editor!, { nlxpStyle: null, nlxpSpacing: null }); return; }
     if (kind === "Title") { chain().setHeading({ level: 1 }).run(); patchBlocks(editor!, { nlxpStyle: "title", nlxpSpacing: null }); return; }
     chain().setParagraph().run(); patchBlocks(editor!, { nlxpStyle: kind === "Subtitle" ? "subtitle" : null, nlxpSpacing: kind === "No spacing" ? "0px" : null });
   }
@@ -2564,12 +2707,12 @@ export default function TextEditor({ documentId = "standalone", initialTitle = "
     const width=Math.max(...rows.map(r=>r.length));
     chain().insertContent({type:"table",content:rows.map((r,i)=>({type:"tableRow",content:Array.from({length:width},(_,j)=>({type:i===0?"tableHeader":"tableCell",content:[{type:"paragraph",content:r[j]?[{type:"text",text:r[j]}]:[]}]}))}))}).run();
   }
-  async function importFile(file?: File) {
+  async function importFile(file?: File, automatic = false) {
     if(!file)return;
     if(file.size>20*1024*1024){setNotice("Choose a file under 20 MB.");return;}
     try {
       if(importPurpose.current==="csv") {const {default: Papa}=await import("papaparse");const result=Papa.parse<string[]>(await file.text(),{skipEmptyLines:true});if(result.errors.length){setNotice("CSV parsing failed: "+result.errors[0].message);return;}insertGrid(result.data);return;}
-      if(dirty&&!window.confirm("Replace the current unsaved document?"))return;
+      if(!automatic&&dirty&&!window.confirm("Replace the current unsaved document?"))return;
       let content:JSONContent|string;
       if(/\.docx$/i.test(file.name)) {const mammoth=await import("mammoth");const bytes=await file.arrayBuffer();const result=await mammoth.convertToHtml({arrayBuffer:bytes});content=await restoreWordParagraphFormatting(result.value,bytes);}
       else if(/\.pdf$/i.test(file.name)) {
@@ -2593,7 +2736,7 @@ export default function TextEditor({ documentId = "standalone", initialTitle = "
       }
       else if(/\.json$/i.test(file.name)){const parsed=JSON.parse(await file.text());content=parsed.document??parsed;}
       else if(/\.html?$/i.test(file.name))content=safeHtml(await file.text());
-      else if(/\.md$/i.test(file.name)){const {marked}=await import("marked");content=safeHtml(await marked.parse(await file.text()));}
+      else if(/\.md$/i.test(file.name)){const source=await file.text();const {marked}=await import("marked");content=safeHtml(await marked.parse(source));setMarkdownSource(source);}
       else if(/\.txt$/i.test(file.name))content=plainDoc(await file.text());
       else throw new Error("Unsupported file type.");
       if (!editor || editor.isDestroyed) throw new Error("The editor is not ready. Please reopen it and retry.");
@@ -2603,13 +2746,13 @@ export default function TextEditor({ documentId = "standalone", initialTitle = "
       if (validated.type !== editor.schema.topNodeType) throw new Error("The imported file is not a valid document.");
       validated.check();
       if (!editor.commands.setContent(validated.toJSON(), {errorOnInvalidContent:true})) throw new Error("The editor could not load the converted document.");
-      originalImport.current=file;setImportReport(["File: "+file.name,"Size: "+file.size+" bytes","Conversion completed using the editor schema. Unsupported HTML formatting or elements may have been simplified; review headings, tables, and missing assets."]);changeTitle(file.name.replace(/\.[^.]+$/,""));setTab("Editors");setMode("Edit");setNotice(/\.pdf$/i.test(file.name)?"PDF text imported with estimated line alignment and page breaks. Complex layouts and images are not preserved.":"Document imported. Review converted formatting before saving.");
+      if(/\.md$/i.test(file.name))markdownSaved.current={source:await file.text(),signature:JSON.stringify(editor.getJSON())};else markdownSaved.current=null;originalImport.current=file;setImportReport(["File: "+file.name,"Size: "+file.size+" bytes","Conversion completed using the editor schema. Unsupported HTML formatting or elements may have been simplified; review headings, tables, and missing assets."]);changeTitle(file.name.replace(/\.[^.]+$/,""));setTab("Editors");setMode("Edit");setNotice(/\.pdf$/i.test(file.name)?"PDF text imported with estimated line alignment and page breaks. Complex layouts and images are not preserved.":"Document imported. Review converted formatting before saving.");
     }catch(e){setNotice("Import failed: "+(e instanceof Error?e.message:"Unable to read file."));}
   }
 
   const openFind = () => { const {from,to}=editor!.state.selection;searchRange.current=from===to?null:{from,to};setSearchSelection(false);setFindOpen(true); setFindStatus(""); setMatchIndex(-1); };
   const openDialog = (type: "link" | "image") => { setUrl(""); setDialog(type); };
-  const switchTab = (next: Tab) => setTab(next);
+  const switchTab = (next: Tab) => {setContextTarget(null);setTab(next);};
   const opts = (values: string[], run: (v: string) => void) => values.map(label => ({ label, action: () => run(label) }));
   const textTool = (label: string, action: () => void, active = false) => <Tool key={label} label={label} className="nlx-text-tool" action={action} active={active}>{label}</Tool>;
   const tableOptions = [{ label: "Insert 3 × 3 table", action: () => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() }, { label: "Add row", action: () => chain().addRowAfter().run() }, { label: "Add column", action: () => chain().addColumnAfter().run() }, { label: "Delete row", action: () => chain().deleteRow().run() }, { label: "Delete column", action: () => chain().deleteColumn().run() }, { label: "Merge cells", action: () => chain().mergeCells().run() }, { label: "Split cell", action: () => chain().splitCell().run() }, { label: "Delete table", action: () => chain().deleteTable().run() }];
@@ -2672,6 +2815,7 @@ export default function TextEditor({ documentId = "standalone", initialTitle = "
 
   function handleActivityClick(target:EventTarget|null) {
     if(!(target instanceof HTMLElement))return;
+    const map=target.closest<HTMLElement>("[data-nlxp-map]");if(map){const config=parseMap(map.getAttribute("data-nlxp-map"));if(config)setMapDialog({config,view:true});return;}
     const button=target.closest<HTMLButtonElement>("button[data-nlxp-check],button[data-nlxp-activity-tab],button[data-nlxp-scenario]");if(!button)return;
     const section=button.closest<HTMLElement>("[data-nlxp-activity]");const a=activityData(section?.getAttribute("data-nlxp-payload"));if(!section||!a)return;
     if(button.hasAttribute("data-nlxp-activity-tab")){const index=button.dataset.nlxpActivityTab;section.querySelectorAll<HTMLElement>("[data-nlxp-activity-panel]").forEach(el=>el.hidden=el.dataset.nlxpActivityPanel!==index);section.querySelectorAll<HTMLButtonElement>("[data-nlxp-activity-tab]").forEach(el=>el.setAttribute("aria-pressed",String(el===button)));return;}
@@ -2690,6 +2834,7 @@ export default function TextEditor({ documentId = "standalone", initialTitle = "
     if(dirty && !window.confirm("Replace unsaved changes?")) return;
     try {
       editor!.commands.setContent(v.document,{errorOnInvalidContent:true});
+      setHtmlOpen(v.richHtml!==undefined);setHtmlSource(v.richHtml??"");
       const m=v.metadata;
       setPageStyle(m?.pageStyle??{});setWatermark(m?.watermark??"");setHeaderText(m?.headerText??"");setFooterText(m?.footerText??"");setPageNumber(m?.pageNumber??"Hide");setPageSettings(m?.pageSettings??{});setSources(m?.sources??[]);setLocalNotes(m?.localNotes??[]);
       changeTitle(v.title);setMode("Edit");setFilePicker(null);
@@ -2756,7 +2901,71 @@ export default function TextEditor({ documentId = "standalone", initialTitle = "
     }catch(e){const msg=e instanceof Error?e.message:"Unable to apply output.";setAIError(msg);setNotice(msg);}
   }
   function closeAI(){aiRequest.current?.abort();aiRequest.current=null;setAIBusy(false);setAIDialog(null);setAIError("");}
-  function runRibbon(group:string,option:string) {
+  function updateRichHtml(source:string){setHtmlSource(source);setDirty(true);setStatus("Not Saved yet");try{editor!.commands.setContent(normalizeImportedHtml(editor!,safeHtml(source)),{errorOnInvalidContent:true});}catch{setNotice("HTML source retained; rich-text/PDF fallback could not be updated.");}}
+  function openRichHtml(view:ViewMode="Split"){if(!htmlOpen){if(markdownOpen&&!window.confirm("Switch from Markdown to HTML source?"))return;const raw=editor!.getText({blockSeparator:"\n"});const source=editor!.isEmpty?"":looksLikeHtmlSource(raw)?raw:editor!.getHTML();setMarkdownOpen(false);setHtmlOpen(true);updateRichHtml(source);}setMode(view);}
+  async function openMarkdown(view:ViewMode="Split") {
+    if(htmlOpen){if(!window.confirm("Switch to Markdown? Custom HTML styling may be lost."))return;setHtmlOpen(false);}
+    if(!editor)return;
+    if(markdownOpen){setMode(view);return;}
+    const document: JSONContent = editor.getJSON();
+    const saved=markdownSaved.current;
+    if(saved?.signature===JSON.stringify(editor.getJSON()))setMarkdownSource(saved.source);
+    else if(editor.isEmpty)setMarkdownSource("");
+    else if(markdownMode&&looksLikeMarkdown(editor.getText({blockSeparator:"\n"}))&&document.content?.every(n=>n.type==="paragraph")){setMarkdownSource(document.content!.map(p=>(p.content||[]).map((n: JSONContent)=>{let t=n.text||"";if(n.marks?.some(m=>m.type==="bold"))t="**"+t+"**";if(n.marks?.some(m=>m.type==="italic"))t="*"+t+"*";return t;}).join("")).join("\n"));}
+    else {if(!window.confirm("Replace existing rich content with Markdown? Unsupported elements will be removed when you edit the source."))return;setMarkdownSource("");}
+    setMode(view);setMarkdownError("");setMarkdownOpen(true);
+  }
+  function updateMarkdown(source:string){setMarkdownSource(source);try{const doc=normalizeImportedHtml(editor!,markdownToHtml(source));if(!editor!.commands.setContent(doc,{errorOnInvalidContent:true}))throw Error("Unable to render Markdown.");markdownSaved.current={source,signature:JSON.stringify(editor!.getJSON())};setMarkdownError("");setDirty(true);setStatus("Not Saved yet");}catch(e){setMarkdownError(e instanceof Error?e.message:"Unable to render Markdown.");setDirty(true);}}
+  const currentRibbonTab=tab;
+  function runRibbon(group:string,option:string,tab:Tab=currentRibbonTab) {
+    if(tab==="Insert"){
+      if(group==="Tables")group="Table";
+      if(group==="Chart"){group="Data";option="Chart";}
+      if(group==="Online Video"){group="Resources";option="Video";}
+      if(group==="Links"){group="Hyperlink";}
+      if(group==="Equation"){group="Math";option=option==="Edit Equation"?option:"Equation";}
+      if(group==="Symbol"||group==="Icons"){setSymbolsOpen(true);return;}
+      if(group==="Screenshot"){imageInput.current?.click();return;}
+      if(group==="Header"||group==="Footer"){setHfGallery({kind:group,layout:pageSettings[group+" layout"]||"Centered",text:group==="Header"?headerText:footerText});return;}
+      if(group==="Page Number"){setPageNumber(option);return;}
+      if(["Cover Page","Blank Page","Page Break","Shapes","Comments"].includes(group)){
+        if(markdownOpen||htmlOpen){setNotice("Convert source to Rich Text first.");return;}
+        if(group==="Page Break"||group==="Blank Page"){chain().insertContent(group==="Blank Page"?[{type:"nlxpPageBreak"},{type:"paragraph"},{type:"nlxpPageBreak"}]:{type:"nlxpPageBreak"}).run();return;}
+        if(group==="Cover Page"){const content:JSONContent[]=[{type:"heading",attrs:{level:1,textAlign:"center"},content:[{type:"text",text:title.trim()||"Untitled document"}]},{type:"paragraph",attrs:{textAlign:"center"},content:[{type:"text",text:option==="Academic cover"?"Academic learning document":"Prepared by: __________________"}]},{type:"nlxpPageBreak"}];editor!.chain().focus().insertContentAt(0,content).run();setMode("Edit");return;}
+        if(group==="Shapes"){const shapes:Record<string,string>={Rectangle:"▭",Circle:"○",Triangle:"△",Arrow:"→"};chain().insertContent({type:"text",text:shapes[option]||"□"}).run();return;}
+        if(group==="Comments"){ask("Add local comment","Comment text",v=>{if(v.trim()){setLocalNotes(old=>[...old,v.trim()]);setNotice("Local comment saved in document metadata.");}});return;}
+      }
+    }
+    if(tab==="Source"&&group==="Rich HTML5"){
+      if(option==="Import HTML"){htmlFile.current?.click();return;}
+      if(option==="Export HTML"){downloadBlob(new Blob([htmlOpen?htmlSource:editor!.getHTML()],{type:"text/html;charset=utf-8"}),"html");return;}
+      if(option==="Convert to Rich Text"){if(htmlOpen&&!window.confirm("Convert to rich text? Custom CSS and unsupported elements may be lost."))return;setHtmlOpen(false);setTab("Editors");setMode("Edit");setDirty(true);return;}
+      openRichHtml(option==="Preview HTML"?"Preview":"Split");return;
+    }
+    if(tab==="Source"&&group==="Markdown"){
+      if(option==="Import Markdown"){markdownFile.current?.click();return;}
+      if(option==="Export Markdown"){if(markdownOpen){downloadBlob(new Blob([markdownSource],{type:"text/markdown;charset=utf-8"}),"md");return;}const saved=markdownSaved.current;if(saved?.signature!==JSON.stringify(editor!.getJSON())){setNotice("Apply Markdown source before exporting. Rich-text changes cannot be exported losslessly.");return;}downloadBlob(new Blob([saved.source],{type:"text/markdown;charset=utf-8"}),"md");return;}
+      if(option==="Convert to Rich Text"){if(markdownOpen&&markdownError)return;setMarkdownOpen(false);markdownSaved.current=null;setDirty(true);setStatus("Not Saved yet");setTab("Editors");setMode("Edit");return;}
+      void openMarkdown(option==="Preview Markdown"?"Preview":"Split");return;
+    }
+    if(tab==="Insert"&&group==="Data"&&option.includes("Product Card")){
+      if(!editor)return;
+      if(markdownOpen||htmlOpen){setNotice("Convert source to Rich Text before inserting product cards.");return;}
+      const selection=editor.state.selection;const selected=selection instanceof NodeSelection&&selection.node.type.name==="nlxpProductCard"?selection:null;
+      if(option!=="Insert Product Card"&&!selected){setNotice("Select a product card in the editing area first.");return;}
+      if(option==="Remove Product Card"){editor.chain().focus().deleteSelection().run();return;}
+      const pos=option==="Edit Product Card"?selected?.from:undefined;
+      const fields:StyleField[]=[{key:"name",label:"Product name *"},{key:"description",label:"Short description *"},{key:"category",label:"Category"},{key:"brand",label:"Brand / Provider"},{key:"image",label:"Image URL"},{key:"features",label:"Features"},{key:"specifications",label:"Specifications"},{key:"price",label:"Price"},{key:"currency",label:"Currency",type:"select",options:["INR","USD","EUR","GBP"]},{key:"url",label:"Product URL"},{key:"button",label:"Button label"},{key:"application",label:"Learning application"},{key:"layout",label:"Card layout",type:"select",options:["Single","Two columns","Three columns"]},{key:"position",label:"Image position",type:"select",options:["Top","Left","Right"]},{key:"color",label:"Card colour",type:"color"}];
+      structured(option,fields,pos===undefined?{...productDefaults}:parseProduct(selected!.node.attrs.config),v=>{if(!v.name.trim()||!v.description.trim())throw Error("Enter product name and description.");if((v.url&&!productUrl(v.url))||(v.image&&!productImage(v.image)))throw Error("Enter a valid product URL and image URL or upload an image.");if(v.price&&(!Number.isFinite(Number(v.price))||Number(v.price)<0))throw Error("Enter a valid non-negative price.");const attrs={config:JSON.stringify(v)};if(pos!==undefined){if(editor.state.doc.nodeAt(pos)?.type.name!=="nlxpProductCard")throw Error("Product card no longer exists.");editor.view.dispatch(editor.state.tr.setNodeMarkup(pos,undefined,attrs));}else if(!editor.chain().focus().insertContent({type:"nlxpProductCard",attrs}).run())throw Error("Unable to insert product card.");setMode("Edit");});return;
+    }
+    if(tab==="Insert"&&group==="Data"&&option.includes("Dynamic Map")){
+      if(!editor)return;
+      if(option==="Dynamic Map"){setMapDialog({});return;}
+      const selection=editor.state.selection;
+      if(!(selection instanceof NodeSelection)||selection.node.type.name!=="nlxpDynamicMap"){setNotice("Select the map in the document first.");return;}
+      if(option==="Remove Dynamic Map"){editor.chain().focus().deleteSelection().run();return;}
+      const config=parseMap(selection.node.attrs.config);if(config)setMapDialog({config,pos:selection.from});return;
+    }
     if(tab==="Test"&&group==="Zoom"){setZoom(v=>option==="Reset"?100:Math.max(50,Math.min(200,v+(option==="Zoom In"?10:-10))));return;}
     // The combined Resources menu delegates to the existing handlers.
     if(tab==="Insert"&&group==="Resources"){
@@ -2775,14 +2984,14 @@ export default function TextEditor({ documentId = "standalone", initialTitle = "
       setAIError("");setAIDialog({group,option,context:selected||ed.getText(),instruction:"",language:pageSettings.Languages||"English",audience:"General learners",image:/^data:image\/(png|jpeg|webp);base64,/.test(image)&&image.length<2800000?image:"",from,to,doc:ed.state.doc});return;
     }
     if(tab==="File"){
-      if(group==="Open"&&["Continue Last Draft","Recover Unsaved Changes"].includes(option)){try{const raw=localStorage.getItem(storageKey+(option==="Recover Unsaved Changes"?":recovery":""));if(raw)restoreValue(JSON.parse(raw));else setNotice("No saved recovery document found.");}catch{setNotice("Could not restore document.");}return;}
+      if(group==="Open"&&["Continue Last Draft","Recover Unsaved Changes"].includes(option)){try{const raw=localStorage.getItem(storageKey+(option==="Recover Unsaved Changes"?":recovery":""));if(option==="Recover Unsaved Changes"){void readEditorRecovery(storageKey).then(saved=>{if(saved)restoreValue(saved);else if(raw)restoreValue(JSON.parse(raw));else setNotice("No saved recovery document found.");}).catch(()=>setNotice("Could not restore document."));}else if(raw)restoreValue(JSON.parse(raw));else setNotice("No saved recovery document found.");}catch{setNotice("Could not restore document.");}return;}
       if(group==="Save"&&option==="Autosave Status"){info("Autosave Status",[localStorage.getItem(storageKey+":recovery")?"A local recovery copy exists.":"No unsaved recovery copy.","Recovery is stored on this browser after editing pauses. Save Draft commits the document."]);return;}
       if(group==="Versions"&&option==="Create Checkpoint"){try{localStorage.setItem(storageKey+":history",JSON.stringify([data(),...readLocal(":history")].slice(0,10)));setNotice("Checkpoint created.");}catch{setNotice("Checkpoint could not be saved.");}return;}
       if(group==="Versions"&&option==="Original Source"){if(!originalImport.current){setNotice("No original imported file in this session.");return;}const file=originalImport.current;const address=URL.createObjectURL(file);const a=document.createElement("a");a.href=address;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(address),30000);setNotice("Original source downloaded for comparison.");return;}
       if(group==="Versions"&&option==="Compare Versions"){openFilePicker("Compare versions",readLocal(":history"),"Compare");return;}
       if(group==="Delete"&&option==="View Deleted Items"){pickSaved("Deleted items",readLocal(":trash"));return;}
       if(group==="Delete"&&option==="Restore Archived Content"){pickSaved("Archived items",readLocal(":archive"));return;}
-      if(group==="New"&&option==="Document"){if(!dirty||window.confirm("Discard unsaved changes?")){editor!.commands.clearContent();changeTitle("Untitled document");setMode("Edit");}return;}
+      if(group==="New"&&option==="Document"){if(!dirty||window.confirm("Discard unsaved changes?")){editor!.commands.clearContent();changeTitle("Untitled document");setMode("Edit");editor!.commands.focus("start");}return;}
       if(group==="New"||group==="Template"){
         if(option==="Save as Template"){ask("Save as Template","Template name",v=>{if(!v.trim())return;try{localStorage.setItem(storageKey+":templates",JSON.stringify([{...data(),title:v.trim()},...readLocal(":templates")].slice(0,30)));setNotice("Template saved locally.");}catch{setNotice("Unable to save template.");}},title);}
         else if(option==="Manage Templates")openFilePicker("Manage saved templates",readLocal(":templates"),"Use template",true);
@@ -3181,6 +3390,39 @@ export default function TextEditor({ documentId = "standalone", initialTitle = "
   function openGuide(index:number, article:string) { setGuideTopic(index);setGuideArticle(article);setGuideQuery(""); }
   function openPopular(label:string) { const entry=guideEntries.find(x=>x.label===label);if(entry)openGuide(entry.index,label); }
   function guideHome(){setGuideTopic(null);setGuideArticle("");setGuideQuery("");}
+  type ContextAction={label:string;icon:LucideIcon;run:()=>void};
+  type ContextGroup={label:string;actions:ContextAction[]};
+  function contextGroups(target:ContextTarget):ContextGroup[]{
+    const activeEditor = editor;
+    if (!activeEditor) return [];
+    const action=(label:string,icon:LucideIcon,run:()=>void):ContextAction=>({label,icon,run});
+    const group=(label:string,actions:ContextAction[]):ContextGroup=>({label,actions});
+    const existing=(source:Tab,category:string,options:string[],icon:LucideIcon)=>options.map(option=>action(option,icon,()=>runRibbon(category,option,source)));
+    const node=activeEditor.state.doc.nodeAt(target.pos);
+    const remove=action("Delete object",Trash2,()=>{const n=activeEditor.state.doc.nodeAt(target.pos);if(n?.type.name!==target.type)return;if(!window.confirm("Delete this selected object?"))return;activeEditor.chain().focus().deleteRange({from:target.pos,to:target.pos+n.nodeSize}).run();setContextTarget(null);});
+    const styleNode=(property:string,label:string,initial:string,type:"color"|"text"="text")=>action(label,Palette,()=>{
+      const snapshot=activeEditor.state.doc;const n=snapshot.nodeAt(target.pos);if(n?.type.name!==target.type)return;
+      const el=document.createElement("div");el.style.cssText=String(n.attrs.nlxpAcademicStyle||"");
+      structured(label,[{key:"value",label,type}],{value:el.style.getPropertyValue(property)||initial},v=>{if(!activeEditor.state.doc.eq(snapshot))throw Error("Document changed. Select the object again.");el.style.setProperty(property,v.value);activeEditor.view.dispatch(activeEditor.state.tr.setNodeMarkup(target.pos,undefined,{...n.attrs,nlxpAcademicStyle:academicSafeStyle(el.style.cssText)}));});
+    });
+    if(target.type==="table"){
+      const table=(options:string[])=>existing("Insert","Tables",options,Table2);
+      const cellStyle=(property:string,label:string,initial:string,type:"color"|"text")=>action(label,Palette,()=>{const snapshot=activeEditor.state.doc;structured(label,[{key:"value",label,type}],{value:initial},v=>{if(!activeEditor.state.doc.eq(snapshot))throw Error("Table changed. Select the cells again.");const el=document.createElement("div");el.style.cssText=String(activeEditor.getAttributes("tableCell").nlxpAcademicStyle||activeEditor.getAttributes("tableHeader").nlxpAcademicStyle||"");el.style.setProperty(property,v.value);if(!chain().setCellAttribute("nlxpAcademicStyle",academicSafeStyle(el.style.cssText)).run())throw Error("Select a table cell first.");});});
+      return contextLayout?[group("Rows & Columns",table(["Add Row Above","Add Row Below","Add Column Left","Add Column Right"])),group("Delete",table(["Delete Row","Delete Column","Delete Table"])),group("Merge & Size",table(["Merge Cells","Split Cell","Column Width","Update Table"]))]:[group("Table Styles",table(["Header Row","Header Column"])),group("Borders & Shading",[cellStyle("border","Cell border","1px solid #aab4bc","text"),cellStyle("background-color","Cell shading","#dfe6e9","color"),cellStyle("vertical-align","Vertical alignment","top","text"),cellStyle("padding","Cell padding","8px","text")]),group("Table Appearance",[styleNode("width","Table width","100%"),styleNode("color","Text colour","#374151","color"),...existing("Source","Caption",["Table"],FileText)])];
+    }
+    if(target.type==="image")return [group("Adjust",existing("Insert","Images",["Replace","Alternative Text","Resize","Crop"],ImagePlus)),group("Arrange",existing("Insert","Images",["Align Left","Align Center","Align Right","Wrap Text Left","Wrap Text Right"],AlignLeft)),group("Rotate",existing("Insert","Images",["Rotate Left 90°","Rotate Right 90°","Rotate 180°"],RotateCcw)),group("Actions",[...existing("Source","Caption",["Image"],FileText),remove])];
+    if(target.type==="nlxpMedia")return [group("Media",existing("Insert","Resources",["Edit Media Link","Resize Frame"],PlaySquare)),group("Arrange",existing("Insert","Resources",["Align Left","Align Center","Align Right"],AlignLeft)),group("Playback",["play","pause","restart"].map(option=>action(option[0].toUpperCase()+option.slice(1),PlaySquare,()=>{const dom=activeEditor.view.nodeDOM(target.pos);if(dom instanceof HTMLElement)mediaAction(dom,option,storageKey);}))),group("Actions",[remove])];
+    if(target.type==="nlxpActivity"||target.type==="nlxpEquation")return [group("Content settings",[action("Edit "+(activityData(node?.attrs.payload)?.kind||"content"),Pencil,()=>{const a=activityData(activeEditor.state.doc.nodeAt(target.pos)?.attrs.payload);if(a)setActivityBuilder({edit:true,data:a});}),remove])];
+    if(target.type==="nlxpDynamicMap")return [group("Map settings",existing("Insert","Data",["Edit Dynamic Map","Remove Dynamic Map"],Globe))];
+    if(target.type==="nlxpProductCard")return [group("Card settings",existing("Insert","Data",["Edit Product Card","Remove Product Card"],Blocks))];
+    if(target.type==="codeBlock")return [group("Code",[...existing("Insert","Code",["Edit Code"],Code2),action("Copy code",Copy,()=>{const n=activeEditor.state.doc.nodeAt(target.pos);if(n)void navigator.clipboard.writeText(n.textContent).catch(()=>setNotice("Unable to copy code."));}),remove])];
+    if(target.type==="nlxpAcademicBlock")return [group("Report Appearance",[styleNode("color","Text colour","#374151","color"),styleNode("font-family","Font family","Georgia"),styleNode("border","Border","1px solid #aab4bc"),styleNode("padding","Padding","0px")]),group("Document Layout",existing("Page","Header",["Header"],PanelTop).concat(existing("Page","Footer",["Footer"],PanelBottom))),group("Actions",[remove])];
+    if(target.type==="link")return [group("Link",[action("Edit link",Link2,()=>{chain().extendMarkRange("link").run();runRibbon("Hyperlink","Hyperlink","Style");}),action("Remove link",Trash2,()=>{chain().extendMarkRange("link").unsetLink().run();setContextTarget(null);})])];
+    if(target.type==="header"||target.type==="footer")return [group("Header & Footer",[action("Edit layout",PanelTop,()=>{const kind=target.type==="header"?"Header":"Footer";setHfGallery({kind,layout:pageSettings[kind+" layout"]||"Centered",text:kind==="Header"?headerText:footerText});}),...existing("Page","Page Number",["Top","Bottom","Hide"],Hash)])];
+    if(target.type==="nlxpReferenceBlock"){const kind=String(node?.attrs.kind||"");const category=kind==="Table of Contents"?"Table Content":kind==="Bibliography"?"Bibliography":kind==="Index"?"Index":["Footnote","Endnote"].includes(kind)?"Note":["Caption","Captions","Figure","Table","Image"].includes(kind)?"Caption":kind;const options=["Table Content","Bibliography","Index"].includes(category)?["Update","Remove"]:["Caption","Note","Glossary","Attribution"].includes(category)?["Edit","Remove"]:[];return [group("References",[...existing("Source",category,options,BookOpen),remove])];}
+    if(target.type==="blockquote")return [group("Callout",[action("Edit text",Pencil,()=>{const n=activeEditor.state.doc.nodeAt(target.pos);if(!n)return;const snapshot=activeEditor.state.doc;ask("Edit callout","Text",v=>{if(!activeEditor.state.doc.eq(snapshot)){setNotice("Content changed. Select the callout again.");return;}if(v.trim())activeEditor.chain().focus().insertContentAt({from:target.pos,to:target.pos+n.nodeSize},{type:"blockquote",content:[{type:"paragraph",content:[{type:"text",text:v}]}]}).run();},n.textContent);}),remove])];
+    return [group("Object",[remove])];
+  }
   const articleTab: Tab = guideArticle==="Table of Contents"?"Source":guideArticle==="Track"?"Test":activeGuide?.tab==="View"&&RIBBONS["AI Hub"]?.flat(2).some(([label])=>label===guideArticle)?"AI Hub":activeGuide?.tab??"Editors";
   const articleTool = guideArticle==="Table of Contents"?"Table Content":guideArticle;
   const articleOptions = RIBBONS[articleTab]?.flat(2).find(([label])=>label===articleTool)?.[2]??[];
@@ -3219,63 +3461,18 @@ export default function TextEditor({ documentId = "standalone", initialTitle = "
         <section className="nlx-ribbon" hidden={tab==="User Guide"}>
           <div className="nlx-ribbon-top">
             <div className="nlx-tabs-wrap">
-              <nav className="nlx-tabs" aria-label="Editor sections">{TABS.map(name => <button type="button" key={name} className={tab === name ? "selected" : ""} aria-current={tab === name ? "page" : undefined} onClick={() => switchTab(name)}>{name}</button>)}</nav>
+              <nav className="nlx-tabs" aria-label="Editor sections">{TABS.map(name => <button type="button" key={name} className={!contextTarget&&tab === name ? "selected" : ""} aria-current={!contextTarget&&tab === name ? "page" : undefined} onClick={() => switchTab(name)}>{name}</button>)}{contextTarget&&<><button type="button" className={!contextLayout?"selected nlx-context-tab":"nlx-context-tab"} onClick={()=>setContextLayout(false)}>{contextTarget.kind}</button>{contextTarget.type==="table"&&<button type="button" className={contextLayout?"selected nlx-context-tab":"nlx-context-tab"} onClick={()=>setContextLayout(true)}>Table Layout</button>}</>}</nav>
             </div>
             <div className="nlx-modes" role="group" aria-label="Document view">{(["Edit", "Split", "Preview"] as const).map(value => <button key={value} type="button" className={mode === value ? "selected" : ""} aria-pressed={mode === value} onClick={() => setMode(value)}>{value}</button>)}</div>
           </div>
-          {tab === "Editors" ? <div className="nlx-editor-groups">
-            <div className="nlx-group nlx-left-group" role="toolbar" aria-label="Font and paragraph tools">
-              <div className="nlx-tool-row nlx-font-row">
-                <Menu label="Font family" className="nlx-font-menu nlx-inset-menu" options={opts(FONTS, v => chain().setFontFamily(FONT_CSS[v] || v).run())}><span>{currentFont}</span></Menu>
-                <Menu label="Font size" className="nlx-size-menu nlx-inset-menu" options={opts(SIZES.map(String), v => setFontSize(Number(v)))}><span>{currentSize}</span></Menu>
-                <Tool label="Increase font size" action={() => setFontSize(currentSize + 2)}><span className="nlx-font-size-icon">A↑</span></Tool>
-                <Tool label="Decrease font size" action={() => setFontSize(currentSize - 2)}><span className="nlx-font-size-icon">A↓</span></Tool>
-                <Menu label="Change case" className="nlx-case-menu nlx-inset-menu" options={[{ label: "UPPERCASE", action: () => setCase("upper") }, { label: "lowercase", action: () => setCase("lower") }, { label: "Title Case", action: () => setCase("title") }]}><span className="nlx-case-icon">Aa</span></Menu>
-                <Tool label="Format painter" active={paintReady} action={paintFormat}><Paintbrush/></Tool>
-                <Tool label="Document information" active={showStats} action={() => setShowStats(v => !v)}><PanelsTopLeft/></Tool>
-              </div>
-              <div className="nlx-tool-row nlx-format-row">
-                <Tool label="Bold" active={editor.isActive("bold")} action={() => chain().toggleBold().run()}><Bold/></Tool>
-                <Tool label="Italic" active={editor.isActive("italic")} action={() => chain().toggleItalic().run()}><Italic/></Tool>
-                <Tool label="Underline" active={editor.isActive("underline")} action={() => chain().toggleUnderline().run()}><Underline/></Tool>
-                <Tool label="Strikethrough" active={editor.isActive("strike")} action={() => chain().toggleStrike().run()}><Strikethrough/></Tool>
-                <Tool label="Subscript" active={editor.isActive("subscript")} action={() => chain().unsetSuperscript().toggleSubscript().run()}><SubIcon/></Tool>
-                <Tool label="Superscript" active={editor.isActive("superscript")} action={() => chain().unsetSubscript().toggleSuperscript().run()}><SuperIcon/></Tool>
-                <ColorTool label="Font colour" value={fontColor} onColor={v => { setFontColor(v); chain().setColor(v).run(); }}><Baseline/></ColorTool>
-                <ColorTool label="Highlight colour" value={highlight} onColor={v => { setHighlight(v); chain().setHighlight({ color: v }).run(); }}><Highlighter/></ColorTool>
-                <Tool label="Remove highlighting" action={() => chain().unsetHighlight().run()}><Eraser/></Tool>
-                <Tool label="Clear formatting" action={() => { chain().unsetAllMarks().clearNodes().run(); patchBlocks(editor, { nlxpIndent: 0, nlxpSpacing: null, nlxpStyle: null, nlxpShade: null, nlxpDirection: null, textAlign: null }); }}><RemoveFormatting/></Tool>
-                <Tool label="Delete selected content" action={() => { if (!editor.state.selection.empty) chain().deleteSelection().run(); else setNotice("Select the content you want to delete."); }}><Trash2/></Tool>
-              </div>
-              <div className="nlx-tool-row nlx-align-row">
-                {([{ name: "left", Icon: AlignLeft }, { name: "center", Icon: AlignCenter }, { name: "right", Icon: AlignRight }, { name: "justify", Icon: AlignJustify }] as const).map(({ name, Icon }) => <Tool key={name} label={`Align ${name}`} active={editor.isActive({ textAlign: name })} action={() => chain().setTextAlign(name).run()}><Icon/></Tool>)}
-                <Tool label="Sort A–Z" action={sortLines}><ArrowDownAZ/></Tool>
-                <Menu label="Bulleted list" className="nlx-list-menu" options={[...[["●  Solid circle",BULLET_STYLES[0]],["○  Hollow circle",BULLET_STYLES[1]],["■  Square",BULLET_STYLES[2]],["◆  Diamond",BULLET_STYLES[3]],["✓  Check mark",BULLET_STYLES[4]],["➜  Arrow",BULLET_STYLES[5]]].map(([label,marker])=>({label,action:()=>applyList("bulletList",marker)})),{label:"Define new bullet",action:()=>setActionDialog({title:"Define new bullet",label:"Enter a bullet symbol (up to 4 characters)",value:"•",apply:v=>{const symbol=v.trim();if(!symbol||Array.from(symbol).length>4||/[\x00-\x1f\x7f]/.test(symbol)){setNotice("Enter a valid bullet symbol.");return;}applyList("bulletList",JSON.stringify(symbol+"  "));}})},{label:"Checklist",action:()=>chain().toggleTaskList().run()},{label:"Adjust list indentation",action:customListIndent},{label:"Remove list",action:()=>{if(editor.isActive("bulletList"))chain().toggleBulletList().run();}}]}><List/></Menu>
-                <Menu label="Numbered list" className="nlx-list-menu" options={[...[["1. 2. 3.",NUMBER_STYLES[0]],["01. 02. 03.",NUMBER_STYLES[1]],["a. b. c.",NUMBER_STYLES[2]],["A. B. C.",NUMBER_STYLES[3]],["i. ii. iii.",NUMBER_STYLES[4]],["I. II. III.",NUMBER_STYLES[5]]].map(([label,marker])=>({label,action:()=>applyList("orderedList",marker)})),{label:"Restart at 1",action:()=>listStart(1)},{label:"Continue numbering",action:continueNumbering},{label:"Set numbering value",action:()=>setActionDialog({title:"Set numbering value",label:"Start at (1–999999)",value:String(editor.getAttributes("orderedList").start||1),apply:v=>{const n=Number(v);if(!Number.isInteger(n)||n<1||n>999999){setNotice("Enter a positive whole number up to 999999.");return;}listStart(n);}})},{label:"Adjust list indentation",action:customListIndent},{label:"Remove list",action:()=>{if(editor.isActive("orderedList"))chain().toggleOrderedList().run();}}]}><ListOrdered/></Menu>
-                <Menu label="Multilevel list" className="nlx-list-menu" options={[{label:"● ○ ■  Nested bullets",action:()=>multilevelStyle("bulletList",true)},{label:"1. 2. 3.  Nested numbers",action:()=>multilevelStyle("orderedList",false)},{label:"1. a. i.  Mixed numbering",action:()=>multilevelStyle("orderedList",true)},{label:"Increase list level",action:()=>indent(1)},{label:"Decrease list level",action:()=>indent(-1)},{label:"Adjust list indentation",action:customListIndent},{label:"Remove list level",action:()=>indent(-1)}]}><ListTree/></Menu>
-                <Tool label="Toggle word wrap" active={!wrap} action={() => setWrap(v => !v)}><WrapText/></Tool>
-              </div>
-            </div>
-            <div className="nlx-ribbon-divider"/>
-            <div className="nlx-group nlx-right-group" role="toolbar" aria-label="Layout and styles">
-              <div className="nlx-tool-row nlx-layout-row">
-                <Tool label="Increase indent" action={() => indent(1)}><IndentIncrease/></Tool>
-                <Tool label="Decrease indent" action={() => indent(-1)}><IndentDecrease/></Tool>
-                <Menu label="Line height" className="nlx-small-menu" options={opts(["1", "1.15", "1.5", "2", "2.5", "3"], v => chain().setLineHeight(v).run())}><ArrowUpDown/></Menu>
-                <Menu label="Paragraph spacing" className="nlx-small-menu" options={opts(["0px", "6px", "12px", "18px", "24px"], v => patchBlocks(editor, { nlxpSpacing: v }))}><span className="nlx-spacing-icon">↕</span></Menu>
-                <Tool label="Show paragraph marks" active={marks} action={() => setMarks(v => !v)}><Pilcrow/></Tool>
-                <Menu label="Paragraph shading" className="nlx-list-menu" options={[{ label: "Apply shading", action: () => patchBlocks(editor, { nlxpShade: shade }) }, {label:"Choose colour…",action:()=>{setStyleError("");setStyleForm({title:"Paragraph shading",fields:[{key:"color",label:"Choose colour",type:"color"}],values:{color:shade},apply:v=>{setShade(v.color);patchBlocks(editor,{nlxpShade:v.color});}});}}, ...opts(["#e0e3ef", "#fff0a6", "#d9ead3", "#f4cccc"], v => { setShade(v); patchBlocks(editor, { nlxpShade: v }); }), { label: "No shading", action: () => patchBlocks(editor, { nlxpShade: null }) }]}><PaintBucket/></Menu>
-                <Menu label="Text direction" className="nlx-list-menu" options={[{ label: "Left to right", action: () => patchBlocks(editor, { nlxpDirection: "ltr" }) }, { label: "Right to left", action: () => patchBlocks(editor, { nlxpDirection: "rtl" }) }, { label: "Automatic", action: () => patchBlocks(editor, { nlxpDirection: null }) }]}><Globe/></Menu>
-              </div>
-              <div className="nlx-tool-row nlx-style-row">{["Normal", "No spacing", "Title", "Subtitle", "Quote"].map(label => textTool(label, () => style(label), label === "Quote" && editor.isActive("blockquote")))}</div>
-              <div className="nlx-tool-row nlx-heading-row">{["Heading 1", "Heading 2", "Heading 3"].map((label, i) => textTool(label, () => style(label), editor.isActive("heading", { level: i + 1 })))}<Tool label="Find and Replace" className="nlx-text-tool nlx-find" action={openFind}><Search/><span>Find and Replace......</span></Tool></div>
-            </div>
-          </div> : tab === "User Guide" ? null : tab==="View"?<div className="nlx-feature-groups nlx-feature-view nlx-direct-view">
-            {([ ["Panels",[["Properties",PanelTop],["Media",ImagePlus],["Vertical Split",Columns2],["Horizontal Split",Rows2]]], ["Device",[["Desktop",Monitor],["Tablet",Tablet],["Mobile",Smartphone]]], ["Languages",[["Select",Languages],["Translate",Languages],["RTL",ArrowUpDown]]], ["Speech",[["Read Aloud",Volume2],["Stop Speech",VolumeX]]] ] as [string,[string,LucideIcon][]][]).map(([group,items])=><div className="nlx-group nlx-view-direct-group" key={group} role="toolbar" aria-label={group}><div className="nlx-view-direct-items">{items.map(([label,Icon])=><Tool key={label} label={label} className="nlx-feature-button nlx-view-direct-button" active={group==="Device"?device===label&&mode==="Preview":group==="Panels"&&label.endsWith("Split")?mode==="Split"&&splitHorizontal===(label==="Horizontal Split"):label==="Read Aloud"?speaking:false} disabled={label==="Stop Speech"&&!speaking} action={()=>runRibbon(group,label)}><Icon/><span>{label}</span></Tool>)}</div><div className="nlx-view-group-label">{group}</div></div>)}
+          {contextTarget&&contextTarget.type!=="text" ? <div className="nlx-context-ribbon" aria-label={contextTarget.kind}>{contextGroups(contextTarget).map((g,i)=><div className="nlx-context-group" key={g.label} style={{color:["#67096e","#087d85","#d63384","#2a7308"][i%4]}}><div className="nlx-context-buttons">{g.actions.map(a=><Tool key={a.label} label={a.label} className="nlx-text-tool nlx-context-button" action={a.run}><a.icon/><span>{a.label}</span></Tool>)}</div><span className="nlx-exact-label">{g.label}</span></div>)}</div> : tab === "Editors" ? <div className="nlx-editor-groups nlx-exact-ribbon"><div className="nlx-exact-group nlx-exact-clipboard" role="toolbar" aria-label="Clipboard"><div className="nlx-tool-row"><Tool label="Paste" className="nlx-text-tool" action={()=>void clipboardAction("paste")}> <span>Paste</span><ClipboardCheck/></Tool><Tool label="Copy" className="nlx-text-tool" action={()=>void clipboardAction("copy")}> <span>Copy</span><Copy/></Tool></div><div className="nlx-tool-row"><Tool label="Cut" className="nlx-text-tool" action={()=>void clipboardAction("cut")}> <span>Cut</span><Scissors/></Tool><Tool label="Format painter" className="nlx-text-tool" active={paintReady} action={paintFormat}><span>Format</span><Paintbrush/></Tool></div><span className="nlx-exact-label">Clipboard</span></div><div className="nlx-exact-group nlx-exact-font" role="toolbar" aria-label="Font"><div className="nlx-tool-row"><Menu label="Font family" className="nlx-font-menu nlx-inset-menu" options={opts(EDITOR_FONTS, v => chain().setFontFamily(FONT_CSS[v] || v).run())}><span>{currentFont}</span></Menu><Menu label="Font size" className="nlx-size-menu nlx-inset-menu" options={opts(SIZES.map(String), v => setFontSize(Number(v)))}><span>{currentSize}</span></Menu><Tool label="Increase font size" action={() => setFontSize(currentSize + 2)}><span className="nlx-font-size-icon">A↑</span></Tool><Tool label="Decrease font size" action={() => setFontSize(currentSize - 2)}><span className="nlx-font-size-icon">A↓</span></Tool><Menu label="Change case" className="nlx-case-menu nlx-inset-menu" options={[{ label: "UPPERCASE", action: () => setCase("upper") }, { label: "lowercase", action: () => setCase("lower") }, { label: "Title Case", action: () => setCase("title") }]}><span className="nlx-case-icon">Aa</span></Menu><Tool label="Clear formatting" action={() => { chain().unsetAllMarks().clearNodes().run(); patchBlocks(editor, { nlxpIndent: 0, nlxpSpacing: null, nlxpStyle: null, nlxpShade: null, nlxpDirection: null, textAlign: null }); }}><RemoveFormatting/></Tool><Tool label="Bold" active={editor.isActive("bold")} action={() => chain().toggleBold().run()}><Bold/></Tool><Tool label="Italic" active={editor.isActive("italic")} action={() => chain().toggleItalic().run()}><Italic/></Tool></div><div className="nlx-tool-row"><Menu label="Underline" className="nlx-underline-menu" options={[{label:"Underline",action:()=>chain().setUnderline().run()},{label:"No underline",action:()=>chain().unsetUnderline().run()}]}><Underline/></Menu><Tool label="Strikethrough" active={editor.isActive("strike")} action={() => chain().toggleStrike().run()}><Strikethrough/></Tool><Tool label="Subscript" active={editor.isActive("subscript")} action={() => chain().unsetSuperscript().toggleSubscript().run()}><SubIcon/></Tool><Tool label="Superscript" active={editor.isActive("superscript")} action={() => chain().unsetSubscript().toggleSuperscript().run()}><SuperIcon/></Tool><Menu label="Text case" className="nlx-case-menu" options={[{label:"UPPERCASE",action:()=>setCase("upper")},{label:"lowercase",action:()=>setCase("lower")},{label:"Title Case",action:()=>setCase("title")}]}><span className="nlx-case-icon">Aa</span></Menu><ColorTool label="Highlight colour" value={highlight} onColor={v => { setHighlight(v); chain().setHighlight({ color: v }).run(); }}><Highlighter/><ChevronDown size={10}/></ColorTool><ColorTool label="Font colour" value={fontColor} onColor={v => { setFontColor(v); chain().setColor(v).run(); }}><Baseline/><ChevronDown size={10}/></ColorTool></div><span className="nlx-exact-label">Font</span></div><div className="nlx-exact-group nlx-exact-paragraph" role="toolbar" aria-label="Paragraph"><div className="nlx-tool-row"><Menu label="Bulleted list" className="nlx-list-menu" options={[...[["●  Solid circle",BULLET_STYLES[0]],["○  Hollow circle",BULLET_STYLES[1]],["■  Square",BULLET_STYLES[2]],["◆  Diamond",BULLET_STYLES[3]],["✓  Check mark",BULLET_STYLES[4]],["➜  Arrow",BULLET_STYLES[5]]].map(([label,marker])=>({label,action:()=>applyList("bulletList",marker)})),{label:"Define new bullet",action:()=>setActionDialog({title:"Define new bullet",label:"Enter a bullet symbol (up to 4 characters)",value:"•",apply:v=>{const symbol=v.trim();if(!symbol||Array.from(symbol).length>4||/[\x00-\x1f\x7f]/.test(symbol)){setNotice("Enter a valid bullet symbol.");return;}applyList("bulletList",JSON.stringify(symbol+"  "));}})},{label:"Checklist",action:()=>chain().toggleTaskList().run()},{label:"Adjust list indentation",action:customListIndent},{label:"Remove list",action:()=>{if(editor.isActive("bulletList"))chain().toggleBulletList().run();}}]}><List/></Menu><Menu label="Numbered list" className="nlx-list-menu" options={[...[["1. 2. 3.",NUMBER_STYLES[0]],["01. 02. 03.",NUMBER_STYLES[1]],["a. b. c.",NUMBER_STYLES[2]],["A. B. C.",NUMBER_STYLES[3]],["i. ii. iii.",NUMBER_STYLES[4]],["I. II. III.",NUMBER_STYLES[5]]].map(([label,marker])=>({label,action:()=>applyList("orderedList",marker)})),{label:"Restart at 1",action:()=>listStart(1)},{label:"Continue numbering",action:continueNumbering},{label:"Set numbering value",action:()=>setActionDialog({title:"Set numbering value",label:"Start at (1–999999)",value:String(editor.getAttributes("orderedList").start||1),apply:v=>{const n=Number(v);if(!Number.isInteger(n)||n<1||n>999999){setNotice("Enter a positive whole number up to 999999.");return;}listStart(n);}})},{label:"Adjust list indentation",action:customListIndent},{label:"Remove list",action:()=>{if(editor.isActive("orderedList"))chain().toggleOrderedList().run();}}]}><ListOrdered/></Menu><Menu label="Multilevel list" className="nlx-list-menu" options={[{label:"● ○ ■  Nested bullets",action:()=>multilevelStyle("bulletList",true)},{label:"1. 2. 3.  Nested numbers",action:()=>multilevelStyle("orderedList",false)},{label:"1. a. i.  Mixed numbering",action:()=>multilevelStyle("orderedList",true)},{label:"Increase list level",action:()=>indent(1)},{label:"Decrease list level",action:()=>indent(-1)},{label:"Adjust list indentation",action:customListIndent},{label:"Remove list level",action:()=>indent(-1)}]}><ListTree/></Menu><Tool label="Increase indent" action={() => indent(1)}><IndentIncrease/></Tool><Tool label="Decrease indent" action={() => indent(-1)}><IndentDecrease/></Tool><Tool label="Sort A–Z" action={sortLines}><ArrowDownAZ/></Tool><Tool label="Show paragraph marks" active={marks} action={() => setMarks(v => !v)}><Pilcrow/></Tool></div><div className="nlx-tool-row">{([{ name: "left", Icon: AlignLeft }, { name: "center", Icon: AlignCenter }, { name: "right", Icon: AlignRight }, { name: "justify", Icon: AlignJustify }] as const).map(({ name, Icon }) => <Tool key={name} label={`Align ${name}`} active={editor.isActive({ textAlign: name })} action={() => chain().setTextAlign(name).run()}><Icon/></Tool>)}<Menu label="Line and paragraph spacing" className="nlx-list-menu" options={[...opts(["1", "1.15", "1.5", "2", "2.5", "3"], v => chain().setLineHeight(v).run()),...opts(["0px", "6px", "12px", "18px", "24px"], v => patchBlocks(editor, { nlxpSpacing: v }))]}><ArrowUpDown/></Menu><NeuroColor label="Paragraph shading" value={shade} onColor={v=>{setShade(v);patchBlocks(editor,{nlxpShade:v});}} onClear={()=>patchBlocks(editor,{nlxpShade:null})}><PaintBucket/><ChevronDown size={12}/></NeuroColor><Menu label="Paragraph borders" className="nlx-list-menu" options={[{label:"All borders",action:()=>patchBlocks(editor,{nlxpRibbonBorder:"all"})},{label:"Top border",action:()=>patchBlocks(editor,{nlxpRibbonBorder:"top"})},{label:"Bottom border",action:()=>patchBlocks(editor,{nlxpRibbonBorder:"bottom"})},{label:"Left border",action:()=>patchBlocks(editor,{nlxpRibbonBorder:"left"})},{label:"Right border",action:()=>patchBlocks(editor,{nlxpRibbonBorder:"right"})},{label:"No border",action:()=>patchBlocks(editor,{nlxpRibbonBorder:null})}]}><Square strokeDasharray="2 2"/></Menu></div><span className="nlx-exact-label">Paragraph</span></div><div className="nlx-exact-group nlx-exact-styles" role="toolbar" aria-label="Styles"><div className="nlx-tool-row">{["Normal","No spacing","Title","Subtitle"].map(label=><Tool key={label} label={label} className="nlx-text-tool" action={()=>style(label)}>{label==="Subtitle"?"Sub title":label}</Tool>)}</div><div className="nlx-tool-row">{textTool("Quote",()=>style("Quote"),editor.isActive("blockquote"))}{[1,2,3,4,5,6].map(level=><Tool key={level} label={`Heading ${level}`} className="nlx-text-tool" action={()=>style(`Heading ${level}`)} active={editor.isActive("heading",{level})}>H{level}</Tool>)}</div><span className="nlx-exact-label">Styles</span></div><div className="nlx-exact-group nlx-exact-editing" role="toolbar" aria-label="Editing"><div className="nlx-tool-row"><Tool label="Find" className="nlx-text-tool" action={openFind}><Search/>Find</Tool></div><div className="nlx-tool-row"><Tool label="Replace" className="nlx-text-tool" action={openFind}><RotateCcw/>Replace</Tool></div><span className="nlx-exact-label">Editing</span></div></div> : tab === "User Guide" ? null : tab==="View"?<div className="nlx-feature-groups nlx-feature-view nlx-direct-view">
+            {([ ["Panels",[["Properties",PanelTop],["Media",ImagePlus],["Vertical Split",Columns2],["Horizontal Split",Rows2]]], ["Device",[["Desktop",Monitor],["Tablet",Tablet],["Mobile",Smartphone]]], ["Languages",[["Select",Languages],["Translate",Languages],["RTL",ArrowUpDown]]], ["Speech",[["Read Aloud",Volume2],["Stop Speech",VolumeX]]] ] as [string,[string,LucideIcon][]][]).map(([group,items])=><div className="nlx-group nlx-view-direct-group" key={group} role="toolbar" aria-label={group}><div className="nlx-view-direct-items">{items.map(([label,Icon])=><Tool key={label} label={label} className="nlx-feature-button nlx-view-direct-button" active={group==="Device"?device===label&&mode==="Preview":group==="Panels"&&label.endsWith("Split")?mode==="Split"&&splitHorizontal===(label==="Horizontal Split"):label==="Read Aloud"?speaking:false} disabled={label==="Stop Speech"&&!speaking} action={()=>runRibbon(group,label)}><Icon/><span>{label}</span></Tool>)}</div><div className="nlx-exact-label">{group}</div></div>)}
           </div> : <div className={`nlx-feature-groups nlx-feature-${tab.toLowerCase().replaceAll(" ","-")}`}>
-            {RIBBONS[tab]?.map((group,i)=>tab==="Test"&&group[0]?.[0]?.[0]==="Zoom"?<div key={i} className="nlx-group nlx-view-direct-group" role="toolbar" aria-label="Zoom"><div className="nlx-view-direct-items">{([ ["Zoom In",ZoomIn],["Zoom Out",ZoomOut],["Reset",RotateCcw] ] as [string,LucideIcon][]).map(([label,Icon])=><Tool key={label} label={label} className="nlx-feature-button nlx-view-direct-button" disabled={label==="Zoom In"&&zoom>=200||label==="Zoom Out"&&zoom<=50} action={()=>runRibbon("Zoom",label)}><Icon/><span>{label}</span></Tool>)}</div><div className="nlx-view-group-label">Zoom · {zoom}%</div></div>:<div className="nlx-feature-unit" key={i}>{i>0&&<div className="nlx-ribbon-divider"/>}<div className="nlx-group nlx-feature-group" role="toolbar" aria-label={`${tab} group ${i+1}`}>
+            {RIBBONS[tab]?.map((group,i)=>tab==="Insert"&&group.every(row=>row.length===0)?null:tab==="Test"&&group[0]?.[0]?.[0]==="Zoom"?<div key={i} className="nlx-group nlx-view-direct-group" role="toolbar" aria-label="Zoom"><div className="nlx-view-direct-items">{([ ["Zoom In",ZoomIn],["Zoom Out",ZoomOut],["Reset",RotateCcw] ] as [string,LucideIcon][]).map(([label,Icon])=><Tool key={label} label={label} className="nlx-feature-button nlx-view-direct-button" disabled={label==="Zoom In"&&zoom>=200||label==="Zoom Out"&&zoom<=50} action={()=>runRibbon("Zoom",label)}><Icon/><span>{label}</span></Tool>)}</div><div className="nlx-exact-label">Zoom · {zoom}%</div></div>:<div className="nlx-feature-unit" key={i}>{i>0&&<div className="nlx-ribbon-divider"/>}<div className="nlx-group nlx-feature-group" role="toolbar" aria-label={`${tab} group ${i+1}`}>
               {group.map((row,j)=><div className="nlx-feature-row" key={j}>{row.map(([label,Icon,options])=>options.length?<Menu key={label} label={label} className="nlx-feature-menu" options={opts(options,v=>runRibbon(label,v))}><Icon/><span>{label}</span></Menu>:<Tool key={label} label={label} className="nlx-feature-button" action={()=>runRibbon(label,label)}><Icon/><span>{label}</span></Tool>)}</div>)}
-              {tab==="Reports"&&<div className="nlx-view-group-label">LMS Document Designs</div>}
+              {tab==="Insert"&&<span className="nlx-exact-label">{["Pages & Tables","Illustrations","Media & Links","Header & Symbols","Content & Data","Learning Activities"][i]}</span>}
+              {tab==="File"&&<span className="nlx-exact-label">{i===0?"Document":"Actions"}</span>}
+              {tab!=="File"&&tab!=="Insert"&&<span className="nlx-exact-label">{({Style:["Appearance","Styles","Document Elements"],Page:["Page Setup","Structure & Layout"],Source:["Source Formats","References","Document References"],Test:["Review & Accessibility","Assessment & Validation"],Reports:["Academic & Education","Organization & Institutions","Skill & Training","Documents & Publishing"],"AI Hub":["Content & Learning","Language & Review"]} as Partial<Record<Tab,string[]>>)[tab]?.[i]}</span>}
             </div></div>)}
           </div>}
         </section>
@@ -3330,13 +3527,17 @@ export default function TextEditor({ documentId = "standalone", initialTitle = "
             <div className="nlx-guide-support"><div><strong>Still stuck?</strong><p>Contact your institution’s support team for assistance.</p></div><button onClick={support}>Contact support</button></div>
           </div>
         </section>}
-        <section hidden={tab==="User Guide"} className={`nlx-canvas-panel ${pageSettings.styleHover==="Yes"?"nlx-style-hover-enabled":""} ${mode === "Split" ? "nlx-split" : ""} ${splitHorizontal?"nlx-horizontal":""}`}>
-          <div ref={splitEditorHost} className={mode==="Split"?"nlx-split-editor-host":"nlx-editor-host"} hidden={mode==="Preview"}>
-          <div className={`nlx-canvas ${pageSettings.styleHover==="Yes"?"nlx-style-hover":""} ${mode==="Split"?"nlx-split-edit-sheet":""} ${marks ? "nlx-show-marks" : ""} ${wrap ? "" : "nlx-no-wrap"}`} style={{ ...paperStyle,...contentStyle,...(mode === "Edit" ? { width: "100%", maxWidth: "none" } : mode==="Split"?{...splitPaperStyle,"--nlx-zoom":1}: {}) }} hidden={mode === "Preview"}>
+        <section hidden={tab==="User Guide"} className={`nlx-canvas-panel ${pageSettings.styleHover==="Yes"?"nlx-style-hover-enabled":""} ${mode === "Split" ? "nlx-split" : ""} ${splitHorizontal?"nlx-horizontal":""} ${markdownOpen||htmlOpen?"nlx-main-markdown":""}`}>
+          <input hidden ref={markdownFile} type="file" accept=".md,.markdown" onChange={async e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value="";if(file)try{const source=await file.text();if(!editor!.isEmpty&&!markdownOpen&&!window.confirm("Replace existing content with Markdown?"))return;setHtmlOpen(false);setMarkdownOpen(true);setMode("Split");updateMarkdown(source);}catch{setMarkdownError("Unable to read file.");}}}/>
+          <input hidden ref={htmlFile} type="file" accept=".html,.htm" onChange={async e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value="";if(!file)return;if(!editor.isEmpty&&!window.confirm("Replace current content with imported HTML?"))return;try{const source=await file.text();setMarkdownOpen(false);setHtmlOpen(true);setMode("Split");updateRichHtml(source);}catch{setNotice("Unable to read HTML file.");}}}/>
+          {(htmlOpen||markdownOpen)&&mode!=="Preview"&&<div className="nlx-main-markdown-source"><textarea aria-label={htmlOpen?"HTML source":"Markdown source"} value={htmlOpen?htmlSource:markdownSource} onChange={e=>htmlOpen?updateRichHtml(e.target.value):updateMarkdown(e.target.value)} placeholder={htmlOpen?"<h1>Heading</h1>":"# Heading"} spellCheck={false}/>{!htmlOpen&&markdownError&&<p role="alert">{markdownError}</p>}</div>}
+          <div ref={splitEditorHost} onDoubleClickCapture={e=>{const el=e.target instanceof Element?e.target.closest(".nlx-hf-edit-target"):null;if(el){const kind=el.getAttribute("data-kind")==="Footer"?"footer":"header";setContextLayout(false);setContextTarget({kind:"Header & Footer Design",type:kind,pos:0});}}} className={mode==="Split"?"nlx-split-editor-host":"nlx-editor-host"} hidden={mode==="Preview"||markdownOpen||htmlOpen} style={markdownOpen||htmlOpen?{display:"none"}:undefined}>
+          <div className={`nlx-canvas ${pageSettings.styleHover==="Yes"?"nlx-style-hover":""} ${mode==="Split"?"nlx-split-edit-sheet":""} ${marks ? "nlx-show-marks" : ""} ${wrap ? "" : "nlx-no-wrap"}`} style={{ ...paperStyle,...contentStyle,...(mode === "Edit" ? { width: "100%", maxWidth: "none", backgroundColor:pageStyle.backgroundColor??"#eaeaea" } : mode==="Split"?{...splitPaperStyle,"--nlx-zoom":1}: {}) }} hidden={mode === "Preview"}>
             {watermark&&<div className="nlx-watermark" aria-hidden="true">{watermark}</div>}{(headerText||pageSettings["Header layout"])&&<EditableHeaderFooter text={headerText} title={title} number={1} layout={pageSettings["Header layout"]||"Centered"} kind="Header" onChange={setHeaderText}/>}{pageNumber==="Top"&&<div className="nlx-page-meta">1</div>}<EditorContent editor={editor}/>{(footerText||pageSettings["Footer layout"])&&<EditableHeaderFooter text={footerText} title={title} number={1} layout={pageSettings["Footer layout"]||"Centered"} kind="Footer" onChange={setFooterText}/>}{pageNumber==="Bottom"&&<div className="nlx-page-meta">1</div>}
           </div>
           </div>
-          {preview && (layout==="Page"?<PaginatedPreview html={safeHtml(editor.getHTML())} makePage={exportPage} width={paperWidth} height={paperHeight} settingsKey={JSON.stringify({paperStyle,watermark,headerText,footerText,pageNumber,paperColumns,accent:pageSettings.styleAccent,headerLayout:pageSettings["Header layout"],footerLayout:pageSettings["Footer layout"],title})} device={device} zoom={zoom} marks={marks} wrap={wrap} sharedScale={mode==="Split"?splitScale:undefined} onActivity={handleActivityClick}/>:<div className={`nlx-preview-stack ${mode==="Split"?"nlx-split-continuous-preview":""}`}>{[safeHtml(editor.getHTML())].map((html,i)=><div key={i} className={`nlx-canvas nlx-preview ${pageSettings.styleHover==="Yes"?"nlx-style-hover":""} ${marks ? "nlx-show-marks" : ""} ${wrap ? "" : "nlx-no-wrap"}`} style={{...paperStyle,...contentStyle,maxWidth:device==="Mobile"?Math.min(390,paperWidth):device==="Tablet"?Math.min(768,paperWidth):paperWidth,...(mode==="Split"?{...splitPaperStyle,"--nlx-zoom":1}:{}),...(layout==="Continuous"?{minHeight:0,"--nlx-content-height":"0px"}: {})} as CSSProperties}>{watermark&&<div className="nlx-watermark" aria-hidden="true">{watermark}</div>}<HeaderFooterContent text={headerText} title={title} number={1} layout={pageSettings["Header layout"]||"Centered"} kind="Header"/>{pageNumber==="Top"&&<div className="nlx-page-meta">{i+1}</div>}<div className="nlx-document" onClick={e=>{const a=(e.target as Element).closest?.("a[data-nlxp-target]");if(a){const id=a.getAttribute("data-nlxp-target");const match=Array.from(e.currentTarget.querySelectorAll("[id]")).find(el=>el.id===id);if(match){e.preventDefault();match.scrollIntoView({block:"center"});}}handleActivityClick(e.target);}} dangerouslySetInnerHTML={{__html:html}}/><HeaderFooterContent text={footerText} title={title} number={1} layout={pageSettings["Footer layout"]||"Centered"} kind="Footer"/>{pageNumber==="Bottom"&&<div className="nlx-page-meta">{i+1}</div>}</div>)}</div>)}
+          {preview&&htmlOpen&&<iframe className="nlx-rich-html-preview" title="Rich HTML5 preview" sandbox="" referrerPolicy="no-referrer" srcDoc={richHtmlPreview(htmlSource)}/>}
+          {preview && !htmlOpen && (layout==="Page"?<PaginatedPreview html={safeHtml(editor.getHTML())} makePage={exportPage} width={paperWidth} height={paperHeight} settingsKey={JSON.stringify({paperStyle,watermark,headerText,footerText,pageNumber,paperColumns,accent:pageSettings.styleAccent,headerLayout:pageSettings["Header layout"],footerLayout:pageSettings["Footer layout"],title})} device={device} zoom={zoom} marks={marks} wrap={wrap} sharedScale={mode==="Split"?splitScale:undefined} onActivity={handleActivityClick}/>:<div className={`nlx-preview-stack ${mode==="Split"?"nlx-split-continuous-preview":""}`}>{[safeHtml(editor.getHTML())].map((html,i)=><div key={i} className={`nlx-canvas nlx-preview ${pageSettings.styleHover==="Yes"?"nlx-style-hover":""} ${marks ? "nlx-show-marks" : ""} ${wrap ? "" : "nlx-no-wrap"}`} style={{...paperStyle,...contentStyle,maxWidth:device==="Mobile"?Math.min(390,paperWidth):device==="Tablet"?Math.min(768,paperWidth):paperWidth,...(mode==="Split"?{...splitPaperStyle,"--nlx-zoom":1}:{}),...(layout==="Continuous"?{minHeight:0,"--nlx-content-height":"0px"}: {})} as CSSProperties}>{watermark&&<div className="nlx-watermark" aria-hidden="true">{watermark}</div>}<HeaderFooterContent text={headerText} title={title} number={1} layout={pageSettings["Header layout"]||"Centered"} kind="Header"/>{pageNumber==="Top"&&<div className="nlx-page-meta">{i+1}</div>}<div className="nlx-document" onClick={e=>{if(openDocumentHyperlink(e.target,e.currentTarget)){e.preventDefault();return;}const a=(e.target as Element).closest?.("a[data-nlxp-target]");if(a){const id=a.getAttribute("data-nlxp-target");const match=Array.from(e.currentTarget.querySelectorAll("[id]")).find(el=>el.id===id);if(match){e.preventDefault();match.scrollIntoView({block:"center"});}}handleActivityClick(e.target);}} dangerouslySetInnerHTML={{__html:html}}/><HeaderFooterContent text={footerText} title={title} number={1} layout={pageSettings["Footer layout"]||"Centered"} kind="Footer"/>{pageNumber==="Bottom"&&<div className="nlx-page-meta">{i+1}</div>}</div>)}</div>)}
           <style>{`@media print { @page { size: ${widthMm}mm ${heightMm}mm; margin: 0; } }`}</style>
           {showStats && <div className="nlx-stats"><FileText size={16}/> Words: {editor.getText().trim() ? editor.getText().trim().split(/\s+/).length : 0} · Characters: {editor.getText().length} · {zoom}%</div>}
         </section>
@@ -3374,9 +3575,10 @@ export default function TextEditor({ documentId = "standalone", initialTitle = "
     {aiDialog&&<div className="nlx-modal-backdrop" onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();closeAI();}}}><section className="nlx-dialog nlx-ai-dialog" role="dialog" aria-modal="true" aria-label="AI Hub"><div className="nlx-dialog-heading"><h2>{aiDialog.group} — {aiDialog.option}</h2><Tool label="Close" action={closeAI}><X/></Tool></div>
       {!aiDialog.resultOnly?<><label>Topic or source content<textarea autoFocus value={aiDialog.context} maxLength={30000} onChange={e=>setAIDialog(v=>v?{...v,context:e.target.value}:v)} disabled={aiBusy}/></label><label>Instructions (optional)<textarea placeholder="Specify the desired output, level, number of questions or other details" value={aiDialog.instruction} maxLength={4000} onChange={e=>setAIDialog(v=>v?{...v,instruction:e.target.value}:v)} disabled={aiBusy}/></label><div className="nlx-ai-settings"><label>Output language<input value={aiDialog.language} onChange={e=>setAIDialog(v=>v?{...v,language:e.target.value}:v)} disabled={aiBusy}/></label><label>Audience<input value={aiDialog.audience} onChange={e=>setAIDialog(v=>v?{...v,audience:e.target.value}:v)} disabled={aiBusy}/></label></div>{aiDialog.group==="Access"&&aiDialog.option==="Alt Text"&&<label>Image (PNG, JPEG or WebP, up to 2 MB)<input type="file" accept="image/png,image/jpeg,image/webp" disabled={aiBusy} onChange={e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>2000000||!/^image\/(png|jpeg|webp)$/.test(file.type)){setAIError("Choose a supported image smaller than 2 MB.");return;}const reader=new FileReader();reader.onload=()=>setAIDialog(v=>v?{...v,image:String(reader.result)}:v);reader.readAsDataURL(file);}}/>{aiDialog.image&&<img className="nlx-ai-image" src={aiDialog.image} alt="Image for AI description"/>}</label>}<p>The built-in service sends the content shown above and any attached image. A connected custom AI service may also receive the full document. Review confidential content before generating.</p></>:<><label>Review and edit generated output<textarea className="nlx-ai-output" value={aiOutput} onChange={e=>setAIOutput(e.target.value)}/></label><p>Review facts, citations and answers before inserting. Code testing provides suggested tests, not execution.</p></>}
       {aiError&&<p role="alert" className="nlx-support-error">{aiError}</p>}{aiBusy&&<p role="status">Generating AI content…</p>}<div className="nlx-dialog-actions"><Tool label={aiBusy?"Cancel request":"Close"} className="nlx-text-tool" action={closeAI}>{aiBusy?"Cancel request":"Close"}</Tool>{aiDialog.resultOnly?<>{aiDialog.group!=="Apply"&&<Tool label="Back to prompt" className="nlx-text-tool" action={()=>setAIDialog(v=>v?{...v,resultOnly:false}:v)}>Back to prompt</Tool>}<Tool label="Copy output" className="nlx-text-tool" action={()=>void navigator.clipboard.writeText(aiOutput).then(()=>setNotice("AI output copied.")).catch(()=>setAIError("Clipboard unavailable."))}>Copy</Tool><Tool label="Replace" className="nlx-text-tool" disabled={!aiOutput.trim()} action={()=>void applyAI(true)}>Replace</Tool><Tool label="Insert" className="nlx-text-tool nlx-dialog-primary" disabled={!aiOutput.trim()} action={()=>void applyAI(false)}>Insert</Tool></>:<Tool label="Generate" className="nlx-text-tool nlx-dialog-primary" disabled={aiBusy} action={()=>void generateAI()}>{aiBusy?"Generating…":"Generate"}</Tool>}</div></section></div>}
-    {styleForm&&<div className="nlx-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setStyleForm(null);}}><form className={`nlx-dialog nlx-style-form ${(tab==="Source"||tab==="Test")?"nlx-source-form":""} ${styleForm.fields.length===1?"nlx-style-single":""} ${styleForm.fields.length>4?"nlx-style-multi":""}`} role="dialog" aria-modal="true" aria-label={styleForm.title} onSubmit={e=>{e.preventDefault();const current=styleForm;setStyleForm(old=>old===current?null:old);try{current.apply(current.values);}catch(err){setStyleForm(current);setStyleError(err instanceof Error?err.message:"Unable to apply style.");}}}><div className="nlx-dialog-heading"><h2>{styleForm.title}</h2><Tool label="Close" action={()=>setStyleForm(null)}><X/></Tool></div><div className="nlx-style-fields">{styleForm.fields.filter(f=>f.key!=="newName"||styleForm.values.action==="Rename").map(f=><div className="nlx-style-field" key={f.key}>{f.type==="select"?<><span className="nlx-style-field-label">{f.label}</span><StyleSelect label={f.label} value={styleForm.values[f.key]??""} options={f.options??[]} onChange={value=>setStyleForm(old=>old?{...old,values:{...old.values,[f.key]:value}}:old)}/></>:f.type==="color"?<><span className="nlx-style-field-label">{f.label}</span><NeuroColor label={f.label} value={styleForm.values[f.key]??""} onColor={value=>{const next={...styleForm,values:{...styleForm.values,[f.key]:value}};if(styleForm.fields.length===1){try{next.apply(next.values);setStyleForm(null);}catch(err){setStyleForm(next);setStyleError(err instanceof Error?err.message:"Unable to apply colour.");}}else setStyleForm(next);}}/></>:<label>{f.label}<input type={f.type||"text"} min={f.min} max={f.max} step={f.type==="number"?"any":undefined} required={f.key!=="newName"&&f.key!=="display"&&!(["Page","Source","Test","View","AI Hub","User Guide","Insert"].includes(tab)&&["text","year","url","message"].includes(f.key))} value={styleForm.values[f.key]??""} onChange={e=>setStyleForm(old=>old?{...old,values:{...old.values,[f.key]:e.target.value}}:old)}/></label>}</div>)}</div>{styleForm.preview&&(()=>{const preset=styleForm.preview(styleForm.values);return preset?<div className="nlx-style-preset-preview" style={{backgroundColor:"#fff",color:"#374151",...preset.style}}><strong style={{color:preset.accent}}>{preset.name}</strong><p>Sample heading and learning content</p>{preset.watermark&&<small>{preset.watermark}</small>}</div>:null;})()}{styleForm.documentPreview&&<div className="nlx-signature-preview"><strong>Preview</strong><div className="nlx-document" dangerouslySetInnerHTML={{__html:safeHtml(styleForm.documentPreview(styleForm.values))}}/></div>}{styleError&&<p role="alert" className="nlx-support-error">{styleError}</p>}<div className="nlx-dialog-actions"><Tool label="Cancel" className="nlx-text-tool" action={()=>setStyleForm(null)}>Cancel</Tool><button type="submit" className="nlx-tool nlx-text-tool nlx-dialog-primary">{styleForm.applyLabel||"Apply"}</button></div></form></div>}
+    {styleForm&&<div className="nlx-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setStyleForm(null);}}><form className={`nlx-dialog nlx-style-form ${(tab==="Source"||tab==="Test")?"nlx-source-form":""} ${styleForm.fields.length===1?"nlx-style-single":""} ${styleForm.fields.length>4?"nlx-style-multi":""}`} role="dialog" aria-modal="true" aria-label={styleForm.title} onSubmit={e=>{e.preventDefault();if(productUploadPending.current){setStyleError("Wait for the product image to finish loading.");return;}const current=styleForm;setStyleForm(old=>old===current?null:old);try{current.apply(current.values);}catch(err){setStyleForm(current);setStyleError(err instanceof Error?err.message:"Unable to apply style.");}}}><div className="nlx-dialog-heading"><h2>{styleForm.title}</h2><Tool label="Close" action={()=>setStyleForm(null)}><X/></Tool></div><div className="nlx-style-fields">{styleForm.fields.filter(f=>f.key!=="newName"||styleForm.values.action==="Rename").map(f=><div className="nlx-style-field" key={f.key}>{f.type==="select"?<><span className="nlx-style-field-label">{f.label}</span><StyleSelect label={f.label} value={styleForm.values[f.key]??""} options={f.options??[]} onChange={value=>setStyleForm(old=>old?{...old,values:{...old.values,[f.key]:value}}:old)}/></>:f.type==="color"?<><span className="nlx-style-field-label">{f.label}</span><NeuroColor label={f.label} value={styleForm.values[f.key]??""} onColor={value=>{const next={...styleForm,values:{...styleForm.values,[f.key]:value}};if(styleForm.fields.length===1){try{next.apply(next.values);setStyleForm(null);}catch(err){setStyleForm(next);setStyleError(err instanceof Error?err.message:"Unable to apply colour.");}}else setStyleForm(next);}}/></>:<label>{f.label}<input type={f.type||"text"} min={f.min} max={f.max} step={f.type==="number"?"any":undefined} required={styleForm.title.includes("Product Card")?["name","description"].includes(f.key):f.key!=="newName"&&f.key!=="display"&&!(["Page","Source","Test","View","AI Hub","User Guide","Insert"].includes(tab)&&["text","year","url","message"].includes(f.key))} value={styleForm.values[f.key]??""} onChange={e=>setStyleForm(old=>old?{...old,values:{...old.values,[f.key]:e.target.value}}:old)}/></label>}{styleForm.title.includes("Product Card")&&f.key==="image"&&<><label>Upload product image<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;if(!["image/png","image/jpeg","image/webp","image/gif"].includes(file.type)||file.size>5*1024*1024){setStyleError("Choose a PNG, JPG, WebP or GIF image up to 5 MB.");return;}if(productUploadPending.current)return;productUploadPending.current=true;setProductUploading(true);let objectUrl="";try{objectUrl=URL.createObjectURL(file);const img=new window.Image();img.src=objectUrl;await img.decode();const scale=Math.min(1,800/Math.max(img.width,img.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext("2d");if(!ctx)throw Error();ctx.drawImage(img,0,0,canvas.width,canvas.height);const value=canvas.toDataURL("image/png");if(!productImage(value))throw Error("Invalid image data");setStyleForm(old=>old&&old.title===styleForm.title?{...old,values:{...old.values,image:value}}:old);setStyleError("");}catch{setStyleError("Unable to read image.");}finally{if(objectUrl)URL.revokeObjectURL(objectUrl);productUploadPending.current=false;setProductUploading(false);}}} disabled={productUploading}/></label>{productUploading&&<p role="status">Preparing product image…</p>}{productImage(styleForm.values.image||"")&&<img src={productImage(styleForm.values.image)} referrerPolicy="no-referrer" alt="Product image preview" style={{maxWidth:"100%",maxHeight:120,objectFit:"contain"}} onError={()=>setStyleError("Image could not load. Upload a local image instead.")}/>}</>}</div>)}</div>{styleForm.preview&&(()=>{const preset=styleForm.preview(styleForm.values);return preset?<div className="nlx-style-preset-preview" style={{backgroundColor:"#fff",color:"#374151",...preset.style}}><strong style={{color:preset.accent}}>{preset.name}</strong><p>Sample heading and learning content</p>{preset.watermark&&<small>{preset.watermark}</small>}</div>:null;})()}{styleForm.documentPreview&&<div className="nlx-signature-preview"><strong>Preview</strong><div className="nlx-document" dangerouslySetInnerHTML={{__html:safeHtml(styleForm.documentPreview(styleForm.values))}}/></div>}{styleError&&<p role="alert" className="nlx-support-error">{styleError}</p>}<div className="nlx-dialog-actions"><Tool label="Cancel" className="nlx-text-tool" action={()=>setStyleForm(null)}>Cancel</Tool><button type="submit" disabled={productUploading} className="nlx-tool nlx-text-tool nlx-dialog-primary">{styleForm.applyLabel||"Apply"}</button></div></form></div>}
     {actionDialog?.inputKind&&<div className="nlx-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setActionDialog(null);}}><form className={`nlx-dialog${actionDialog.inputKind?" nlx-resource-dialog":""}`} role="dialog" aria-modal="true" aria-label={actionDialog.title} onSubmit={e=>{e.preventDefault();const d=actionDialog;const v=d.inputKind?d.value.trim():d.value;if(d.inputKind==="url"&&!validHttp(v)){setNotice("Enter a valid HTTP(S) URL.");return;}if(d.inputKind==="email"&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){setNotice("Enter a valid email address.");return;}if(d.title==="Insert Audio"&&mediaEmbed(v)){setNotice("Choose Video for YouTube or Vimeo.");return;}setActionDialog(null);d.apply(v);}}><div className="nlx-dialog-heading"><h2>{actionDialog.title}</h2><Tool label="Close" action={()=>setActionDialog(null)}><X/></Tool></div><label>{actionDialog.label}{actionDialog.inputKind?<input autoFocus required type={actionDialog.inputKind} placeholder={actionDialog.inputKind==="url"?"https://":"name@example.com"} value={actionDialog.value} onChange={e=>setActionDialog({...actionDialog,value:e.target.value})}/>:<textarea autoFocus value={actionDialog.value} onChange={e=>setActionDialog({...actionDialog,value:e.target.value})}/>}</label><div className="nlx-dialog-actions">{textTool("Cancel",()=>setActionDialog(null))}<button type="submit" className="nlx-tool nlx-text-tool nlx-dialog-primary">{actionDialog.inputKind&&actionDialog.title.startsWith("Insert ")?"Insert":"Apply"}</button></div></form></div>}
     {actionDialog&&!actionDialog.inputKind&&<div className="nlx-modal-backdrop" onMouseDown={e=>{if(["Page","Source","Test","View","AI Hub","User Guide"].includes(tab)&&e.target===e.currentTarget)setActionDialog(null);}}><div className="nlx-dialog nlx-action-text-dialog" role="dialog" aria-modal="true" aria-label={actionDialog.title}><div className="nlx-dialog-heading"><h2>{actionDialog.title}</h2><Tool label="Close" action={()=>setActionDialog(null)}><X/></Tool></div><label>{actionDialog.label}{["Page","Source","Test","View","AI Hub","User Guide"].includes(tab)&&/number|caption|language|year|order|margin|dimension/i.test(actionDialog.label)&&!/comment|paste/i.test(actionDialog.label)?<input autoFocus value={actionDialog.value} onChange={e=>setActionDialog({...actionDialog,value:e.target.value})}/>:<textarea autoFocus value={actionDialog.value} onChange={e=>setActionDialog({...actionDialog,value:e.target.value})}/>}</label><div className="nlx-dialog-actions">{textTool("Cancel",()=>setActionDialog(null))}{textTool("Apply",()=>{const d=actionDialog;setActionDialog(null);d.apply(d.value);})}</div></div></div>}
+    {mapDialog&&<MapDialog initial={mapDialog.config} readOnly={mapDialog.view} onClose={()=>setMapDialog(null)} onSave={config=>{if(!editor)return;const attrs={config:JSON.stringify(config)};if(mapDialog.pos!==undefined){const node=editor.state.doc.nodeAt(mapDialog.pos);if(node?.type.name!=="nlxpDynamicMap"){setNotice("Map no longer exists.");setMapDialog(null);return;}editor.view.dispatch(editor.state.tr.setNodeMarkup(mapDialog.pos,undefined,attrs));}else editor.chain().focus().insertContent({type:"nlxpDynamicMap",attrs}).run();setMapDialog(null);}}/>}
     {infoPanel&&<div className="nlx-modal-backdrop"><div className={`nlx-dialog ${tab==="Test"?"nlx-test-report":""}`} role="dialog" aria-modal="true"><div className="nlx-dialog-heading"><h2>{infoPanel.title}</h2><Tool label="Close" action={()=>setInfoPanel(null)}><X/></Tool></div>{infoPanel.lines.map((line,i)=><p key={i}>{line}</p>)}<div className="nlx-dialog-actions">{textTool("Close",()=>setInfoPanel(null))}</div></div></div>}
     {notice && <div className="nlx-notice" role="status"><span>{notice}</span><button type="button" aria-label="Dismiss message" onClick={() => setNotice("")}><X size={17}/></button></div>}
     {findOpen && <div className="nlx-modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) setFindOpen(false); }}><div className="nlx-dialog" role="dialog" aria-modal="true" aria-label="Find and Replace"><div className="nlx-dialog-heading"><h2>Find and Replace</h2><Tool label="Close" action={() => setFindOpen(false)}><X/></Tool></div><label>Find<input autoFocus value={findText} onChange={e => { setFindText(e.target.value); setMatchIndex(-1); setFindStatus(""); }}/></label><label>Replace with<input value={replaceText} onChange={e => setReplaceText(e.target.value)}/></label><label className="nlx-check"><input type="checkbox" checked={matchCase} onChange={e => { setMatchCase(e.target.checked); setMatchIndex(-1); }}/> Match case</label><label className="nlx-check"><input type="checkbox" checked={wholeWords} onChange={e=>{setWholeWords(e.target.checked);setMatchIndex(-1);}}/> Whole words</label><label className="nlx-check"><input type="checkbox" disabled={!searchRange.current} checked={searchSelection} onChange={e=>{setSearchSelection(e.target.checked);setMatchIndex(-1);}}/> Search selection</label><p role="status">{findStatus}</p><div className="nlx-dialog-actions">{textTool("Find Next", findNext)}{textTool("Replace", () => replace(false))}{textTool("Replace All", () => replace(true))}</div></div></div>}

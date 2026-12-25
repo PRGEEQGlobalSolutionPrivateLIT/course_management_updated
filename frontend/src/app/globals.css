@@ -1,49 +1,70 @@
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Append this scoped login section to the existing globals.css. */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
 
-html {
-  height: 100%;
-}
+/* Global viewport reset */
 
 html,
 body {
-  max-width: 100vw;
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  background: #DFE6E9;
+}
+
+html {
+  box-sizing: border-box;
   overflow-x: hidden;
 }
 
 body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font-family: "Segoe UI", Arial, sans-serif;
+  overflow-x: hidden;
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+
+
+.cm-login {
+  --login-bg: #DFE6E9;
+  --login-primary: #2D4CC8;
+  --login-text: #2F3547;
+  --login-muted: #526071;
+  --login-raised: -4px -4px 4px #fff, 4px 4px 8px #c4c4c4;
+  --login-inset: inset -4px -4px 4px #fff, inset 4px 4px 4px #c4c4c4;
+  min-height: 100dvh; display: grid; place-items: center; padding: 28px 16px;
+  background: var(--login-bg); color: var(--login-text); font-family: "Segoe UI", Inter, Arial, sans-serif;
 }
+.cm-login, .cm-login * { box-sizing: border-box; }
+.cm-login-card { width: min(100%, 460px); padding: 32px; border-radius: 20px; background: var(--login-bg); box-shadow: var(--login-raised); }
+.cm-login-brand { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:24px; font-size:28px; font-weight:800; color:#10162e; line-height:1; }
+.cm-login-brand span { color:#00a9dc; }
+.cm-login-brand > span { font-size:42px; }
+.cm-login-brand small { display:block; font-size:7px; letter-spacing:.5px; margin-top:6px; color:var(--login-muted); }
+.cm-login h1 { font-size:26px; text-align:center; margin:0 0 8px; color:var(--login-primary); font-weight:700; }
+.cm-login-subtitle, .cm-login-note { text-align:center; color:var(--login-muted); font-size:13px; margin:0 0 24px; }
+.cm-login form { display:flex; flex-direction:column; gap:8px; }
+.cm-login label { font-size:14px; font-weight:600; margin-top:8px; }
+.cm-login label b, .cm-login-error { color:#B32638; }
+.cm-login input, .cm-login select { width:100%; height:48px; border:0; border-radius:8px; background:var(--login-bg); color:var(--login-text); box-shadow:var(--login-inset); padding:0 14px; font:inherit; font-size:14px; }
+.cm-login select { cursor:pointer; }
+.cm-login select:disabled { opacity:.55; cursor:not-allowed; }
+.cm-login input:focus, .cm-login select:focus { outline:none; box-shadow:var(--login-inset), 0 0 0 1px #8793a3; }
+.cm-login-password { position:relative; }
+.cm-login-password input { padding-right:72px; }
+.cm-login-password button { position:absolute; right:10px; top:50%; transform:translateY(-50%); border:0; background:transparent; color:var(--login-primary); font:inherit; font-size:13px; cursor:pointer; }
+.cm-login-submit { display:flex; justify-content:center; align-items:center; gap:12px; width:100%; min-height:48px; border:0; border-radius:9px; margin-top:18px; background:var(--login-primary); color:white; font:inherit; font-weight:600; box-shadow:var(--login-raised); cursor:pointer; }
+.cm-login-submit:hover { background:#233eae; }
+.cm-login-submit:active { transform:translateY(1px); }
+.cm-login button:focus-visible { outline:2px solid #526071; outline-offset:3px; }
+.cm-login-note { margin:22px 0 0; font-size:12px; }
+.cm-login-error { font-size:13px; margin:4px 0; }
+.cm-login-success { text-align:center; }
+.cm-login-success p { font-size:14px; line-height:1.6; }
+@media(max-width:480px) { .cm-login-card { padding:24px 20px; } }

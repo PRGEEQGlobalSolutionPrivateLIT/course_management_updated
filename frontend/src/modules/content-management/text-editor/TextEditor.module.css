@@ -1254,7 +1254,7 @@
 
 
 
-  color:var(--nlx-blue);text-decoration:underline
+  color:var(--nlx-blue);text-decoration:underline;cursor:pointer
 
 
 
@@ -5358,3 +5358,673 @@
   border: 0;
   border-radius: 0;
 }
+
+.root :global(.nlx-markdown-dialog){width:min(1050px,94vw);max-width:1050px;max-height:90dvh;overflow:auto}.root :global(.nlx-markdown-panes){display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:16px 0}.root :global(.nlx-markdown-panes)[data-split="true"]{grid-template-columns:repeat(2,minmax(0,1fr))}.root :global(.nlx-markdown-panes) textarea,.root :global(.nlx-markdown-preview){width:100%;height:45vh;min-height:220px;overflow:auto;background:white;border:0;border-radius:8px;padding:18px;box-shadow:var(--nlx-inset)}.root :global(.nlx-markdown-panes) textarea{font:14px/1.6 Consolas,monospace;resize:none}@media(max-width:700px){.root :global(.nlx-markdown-panes)[data-split="true"]{grid-template-columns:1fr}}
+
+/* Markdown source in the existing document workspace */
+.root :global(.nlx-main-markdown-source){min-width:0;width:100%;display:flex;flex-direction:column;gap:12px;align-self:stretch;}
+.root :global(.nlx-main-markdown-tools){display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.root :global(.nlx-main-markdown-source) textarea{width:100%;min-height:65vh;resize:vertical;background:#fff;color:#374151;border:1px solid #c4c4c4;border-radius:4px;padding:24px;font:15px/1.65 Consolas,monospace;box-sizing:border-box;}
+.root :global(.nlx-main-markdown-source) textarea:focus-visible{outline:2px solid #2d4cc8;outline-offset:2px;}
+.root :global(.nlx-main-markdown.nlx-split){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;}
+.root :global(.nlx-main-markdown.nlx-split.nlx-horizontal){grid-template-columns:minmax(0,1fr);}
+@media(max-width:700px){.root :global(.nlx-main-markdown.nlx-split){grid-template-columns:minmax(0,1fr);}}
+
+/* Rich HTML5 isolated preview */
+.root :global(.nlx-rich-html-preview){width:100%;min-width:0;height:65vh;border:1px solid #c4c4c4;border-radius:4px;background:#fff;}
+
+.root :global([data-nlxp-product].ProseMirror-selectednode){outline:2px solid #2D4CC8;outline-offset:2px;}
+.root :global([data-nlxp-product]) img{flex:0 1 40%;min-width:0;object-fit:contain;}
+
+/* Existing ribbon: spacing and alignment only. No changes to controls or groups. */
+@media screen {
+  .root :global(.nlx-topbar) { gap: 12px; padding: 12px 18px; min-height: 60px; }
+  .root :global(.nlx-top-left), .root :global(.nlx-top-right) { gap: 10px; }
+  .root :global(.nlx-top-left) :global(.nlx-course), .root :global(.nlx-fullscreen), .root :global(.nlx-title-input) { margin-left: 0; margin-right: 0; }
+  .root :global(.nlx-topbar) :global(.nlx-tool), .root :global(.nlx-title-input) { height: 36px; }
+  .root :global(.nlx-workspace) { gap: 16px; }
+  .root :global(.nlx-ribbon) { padding: 14px 16px; }
+  .root :global(.nlx-ribbon-top) { align-items: center; gap: 16px; margin-bottom: 14px; }
+  .root :global(.nlx-tabs) { gap: 18px; padding-bottom: 10px; }
+  .root :global(.nlx-tabs)::after { height: 4px; }
+  .root :global(.nlx-tabs) button:global(.selected)::after { bottom: -10px; height: 5px; }
+  .root :global(.nlx-modes) { margin-top: 0; }
+  .root :global(.nlx-editor-groups) { gap: 12px; padding: 3px; }
+  .root :global(.nlx-editor-groups) :global(.nlx-group) { padding: 12px; gap: 10px; min-height: 0; justify-content: flex-start; }
+  .root :global(.nlx-editor-groups) :global(.nlx-tool-row) { gap: 7px; justify-content: flex-start; flex-wrap: wrap; align-items: center; }
+  .root :global(.nlx-editor-groups) :global(.nlx-tool) { height: 30px; min-width: 30px; box-shadow: var(--nlx-raised); }
+  .root :global(.nlx-editor-groups) :global(.nlx-tool):not(:global(.nlx-menu-trigger)):not(:global(.nlx-text-tool)) { width: 30px; }
+  .root :global(.nlx-editor-groups) :global(.nlx-tool) svg { width: 16px; height: 16px; }
+  .root :global(.nlx-editor-groups) :global(.nlx-menu-trigger) { gap: 6px; padding-inline: 8px; }
+  .root :global(.nlx-editor-groups) :global(.nlx-small-menu) :global(.nlx-menu-trigger) { padding-inline: 0; }
+  .root :global(.nlx-editor-groups) :global(.nlx-text-tool) { padding-inline: 9px; }
+  .root :global(.nlx-editor-groups) :global(.nlx-tool):global(.is-active), .root :global(.nlx-editor-groups) :global(.nlx-tool):not(:disabled):hover, .root :global(.nlx-editor-groups) :global(.nlx-inset-menu) :global(.nlx-menu-trigger) { box-shadow: var(--nlx-inset); }
+  .root :global(.nlx-feature-group) { gap: 10px; padding: 12px; }
+  .root :global(.nlx-feature-row) { gap: 8px; align-items: center; }
+}
+@media screen and (max-width: 850px) {
+  .root :global(.nlx-ribbon-top) { flex-wrap: wrap; }
+  .root :global(.nlx-editor-groups) { grid-template-columns: minmax(0,1fr); }
+  .root :global(.nlx-editor-groups) :global(.nlx-ribbon-divider) { display: none; }
+}
+
+/* Editors ribbon only — Figma group arrangement. */
+@media screen {
+.root :global(.nlx-editor-groups.nlx-exact-ribbon){display:flex;flex-wrap:wrap;align-items:stretch;gap:0;padding:2px 0 0;box-shadow:none;background:transparent;}
+.root :global(.nlx-exact-group){display:flex;flex-direction:column;gap:6px;padding:0 8px;min-width:0;border-right:1px solid #aab4bc;justify-content:flex-start;}
+.root :global(.nlx-exact-group:last-child){border-right:0;}
+.root :global(.nlx-exact-clipboard){color:#2d4cc8;}
+.root :global(.nlx-exact-font){color:#800080;}
+.root :global(.nlx-exact-paragraph){color:#007d7d;}
+.root :global(.nlx-exact-styles){color:#dc1748;}
+.root :global(.nlx-exact-editing){color:#2a7308;}
+.root :global(.nlx-exact-ribbon) :global(.nlx-tool-row){gap:5px;flex-wrap:wrap;justify-content:flex-start;}
+.root :global(.nlx-exact-ribbon) :global(.nlx-tool){height:27px;min-width:26px;font-size:12px;color:inherit;border-radius:4px;}
+.root :global(.nlx-exact-ribbon) :global(.nlx-tool):not(:global(.nlx-menu-trigger)):not(:global(.nlx-text-tool)){width:26px;}
+.root :global(.nlx-exact-ribbon) :global(.nlx-tool) svg{width:14px;height:14px;}
+.root :global(.nlx-exact-ribbon) :global(.nlx-text-tool){padding:0 7px;}
+.root :global(.nlx-exact-ribbon) :global(.nlx-font-menu){min-width:76px;max-width:88px;flex:none;}
+.root :global(.nlx-exact-ribbon) :global(.nlx-size-menu) :global(.nlx-menu-trigger),.root :global(.nlx-exact-ribbon) :global(.nlx-case-menu) :global(.nlx-menu-trigger){width:48px;}
+.root :global(.nlx-exact-ribbon) :global(.nlx-list-menu) :global(.nlx-menu-trigger){min-width:40px;padding:0 5px;}
+.root :global(.nlx-exact-ribbon) :global(.nlx-small-menu) :global(.nlx-menu-trigger){width:26px;min-width:26px;}
+.root :global(.nlx-exact-label){align-self:center;margin-top:auto;padding:2px 12px;border-radius:20px;box-shadow:var(--nlx-inset);font-size:12px;font-weight:600;white-space:nowrap;}
+.root :global(.nlx-exact-clipboard) :global(.nlx-text-tool){min-width:68px;justify-content:space-between;}
+.root :global(.nlx-exact-font){max-width:370px;}
+.root :global(.nlx-exact-paragraph){max-width:330px;}
+.root :global(.nlx-exact-styles){max-width:290px;}
+.root :global(.nlx-exact-editing){max-width:115px;}
+.root :global(.nlx-exact-editing) :global(.nlx-text-tool){width:100%;justify-content:flex-start;}
+.root :global(.nlx-exact-group) :global(.nlx-menu){color:var(--nlx-ink);}
+}
+@media screen and (max-width:850px){.root :global(.nlx-exact-group){max-width:100%;padding:8px;border-right:0;}}
+
+/* Editors tab only: two compact rows, Figma spacing and aligned captions. */
+@media screen {
+  .root :global(.nlx-editor-groups.nlx-exact-ribbon) {
+    display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:flex-start;
+    min-width:0; gap:12px 0; padding:0 2px; min-height:0;
+  }
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-group) {
+    position:relative; display:grid; grid-template-rows:26px 26px 22px;
+    align-content:start; align-items:center; gap:6px; padding:0 8px;
+    min-height:0; max-width:none; flex:0 0 auto; border:0;
+  }
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-group:not(:last-child))::after {
+    content:""; position:absolute; right:0; top:0; height:58px; width:1px; background:#89959e;
+  }
+  .root :global(.nlx-exact-ribbon) :global(.nlx-tool-row) {
+    display:flex; flex-wrap:nowrap; gap:5px; justify-content:flex-start; align-items:center; min-height:0;
+  }
+  .root :global(.nlx-exact-ribbon) :global(.nlx-tool) {
+    height:26px; min-width:24px; font-size:12px; line-height:16px; gap:4px;
+    box-shadow:-2px -2px 2px #fff,2px 2px 3px #c4c4c4;
+  }
+  .root :global(.nlx-exact-ribbon) :global(.nlx-tool):not(:global(.nlx-menu-trigger)):not(:global(.nlx-text-tool)) {width:24px;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-tool) svg {width:14px;height:14px;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-menu-trigger) {padding:0 5px;gap:4px;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-menu-trigger)>svg:last-child {width:10px;height:10px;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-font-menu) {width:78px;min-width:78px;max-width:78px;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-size-menu) :global(.nlx-menu-trigger) {width:43px;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-case-menu) :global(.nlx-menu-trigger) {width:43px;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-list-menu) :global(.nlx-menu-trigger) {min-width:38px;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-small-menu) :global(.nlx-menu-trigger) {width:24px;min-width:24px;padding:0;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-text-tool) {padding:0 6px;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-clipboard) :global(.nlx-text-tool) {width:70px;min-width:70px;justify-content:space-between;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-label) {justify-self:center;align-self:end;margin:0;padding:2px 11px;line-height:17px;font-size:12px;}
+  /* Keep the two existing extra editing actions, beside Find and Replace rather than on a third row. */
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-editing) {grid-template-columns:84px 24px;column-gap:5px;}
+  .root :global(.nlx-exact-editing) > :global(.nlx-tool-row) {display:contents;}
+  .root :global(.nlx-exact-editing) :global(.nlx-tool)[title="Find"] {grid-column:1;grid-row:1;}
+  .root :global(.nlx-exact-editing) :global(.nlx-tool)[title="Replace"] {grid-column:1;grid-row:2;}
+  .root :global(.nlx-exact-editing) :global(.nlx-tool)[title="Document information"] {grid-column:2;grid-row:1;}
+  .root :global(.nlx-exact-editing) :global(.nlx-tool)[title="Delete selected content"] {grid-column:2;grid-row:2;}
+  .root :global(.nlx-exact-editing) :global(.nlx-exact-label) {grid-column:1/-1;grid-row:3;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-group) :global(.nlx-tool):not(:global(.is-active)) > svg {color:inherit;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-tool):not(:disabled):hover,
+  .root :global(.nlx-exact-ribbon) :global(.nlx-tool.is-active) {box-shadow:var(--nlx-inset);}
+  .root :global(.nlx-ribbon):has(:global(.nlx-exact-ribbon)) {padding-bottom:13px;}
+  .root :global(.nlx-ribbon):has(:global(.nlx-exact-ribbon)) > :global(.nlx-ribbon-top) {margin-bottom:10px;}
+}
+@media screen and (max-width:480px) {
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-group) {max-width:100%;grid-template-rows:auto auto 22px;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-tool-row) {flex-wrap:wrap;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-group)::after {display:none;}
+}
+
+/* Editors only: reference dimensions, two rows and five groups. */
+@media screen {
+.root :global(.nlx-exact-ribbon) { --ribbon-button: 26px; }
+.root :global(.nlx-editor-groups.nlx-exact-ribbon) { gap:12px 0; padding:0 4px; justify-content:flex-start; }
+.root :global(.nlx-exact-ribbon) :global(.nlx-exact-group) { grid-template-rows:26px 26px 24px; gap:6px; padding:0 7px; }
+.root :global(.nlx-exact-ribbon) :global(.nlx-tool-row) { gap:5px; }
+.root :global(.nlx-exact-ribbon) :global(.nlx-tool) { height:26px; font-size:13px; font-weight:400; border-radius:4px; }
+.root :global(.nlx-exact-ribbon) :global(.nlx-exact-clipboard) :global(.nlx-text-tool) { width:79px; min-width:79px; justify-content:center; gap:8px; }
+.root :global(.nlx-exact-ribbon) :global(.nlx-font-menu) { width:76px; min-width:76px; max-width:76px; }
+.root :global(.nlx-exact-ribbon) :global(.nlx-font-menu) :global(.nlx-menu-trigger) { width:100%; }
+.root :global(.nlx-exact-ribbon) :global(.nlx-underline-menu) :global(.nlx-menu-trigger),
+.root :global(.nlx-exact-ribbon) :global(.nlx-color-toolbar) > :global(.nlx-tool) { width:49px; min-width:49px; justify-content:space-evenly; }
+.root :global(.nlx-exact-ribbon) :global(.nlx-list-menu) :global(.nlx-menu-trigger) { width:49px; min-width:49px; }
+.root :global(.nlx-exact-ribbon) :global(.nlx-exact-editing) { grid-template-columns:90px; }
+.root :global(.nlx-exact-ribbon) :global(.nlx-exact-editing) > :global(.nlx-tool-row) { display:flex; }
+.root :global(.nlx-exact-ribbon) :global(.nlx-exact-editing) :global(.nlx-text-tool) { width:90px; justify-content:flex-start; padding:0 9px; gap:8px; }
+.root :global(.nlx-exact-ribbon) :global(.nlx-exact-label) { font-size:12px; padding:2px 12px; line-height:17px; }
+.root :global(.nlx-exact-ribbon) :global(.nlx-tool)[title="Highlight colour"] > svg:first-child { border-bottom:3px solid #d8b400; }
+.root :global(.nlx-exact-ribbon) :global(.nlx-tool)[title="Font colour"] > svg:first-child { border-bottom:3px solid #00a8ce; }
+.root :global(.nlx-exact-ribbon) :global(.nlx-exact-group) :global(.nlx-tool)[title] > svg:not(:global(.lucide-chevron-down)) { color:inherit; }
+}
+
+/* Compact Editors groups and pinned ribbon below the existing action header. */
+@media screen {
+  .root :global(.nlx-editor-groups.nlx-exact-ribbon) {
+    justify-content: flex-start;
+    align-items: flex-start;
+    column-gap: 0;
+  }
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-group) {
+    flex: 0 0 auto;
+    width: max-content;
+    padding-inline: 5px;
+  }
+  .root :global(.nlx-workspace) > :global(.nlx-ribbon) {
+    position: sticky;
+    top: 0;
+    z-index: 9;
+    flex-shrink: 0;
+    background: var(--nlx-bg);
+  }
+}
+@media screen and (max-width:480px) {
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-group) {
+    width: auto;
+    max-width: 100%;
+  }
+}
+/* On short viewports keep document access even when the ribbon wraps. */
+@media screen and (max-height:480px) {
+  .root :global(.nlx-workspace) > :global(.nlx-ribbon) { position: relative; }
+}
+
+/* Editors only: use available desktop width for larger, evenly aligned controls. */
+@media screen and (min-width: 1250px) {
+  .root :global(.nlx-editor-groups.nlx-exact-ribbon) {
+    width:100%; box-sizing:border-box; justify-content:flex-start;
+    align-items:stretch; flex-wrap:nowrap;
+  }
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-group) {
+    flex:1 0 auto; width:auto; padding-inline:6px;
+    grid-template-rows:30px 30px 24px; gap:6px;
+  }
+  .root :global(.nlx-exact-ribbon) :global(.nlx-tool-row) {gap:5px; width:100%;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-tool) {height:30px; min-width:27px; font-size:14px; line-height:18px;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-tool):not(:global(.nlx-menu-trigger)):not(:global(.nlx-text-tool)) {width:27px;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-tool) svg {width:16px;height:16px;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-menu-trigger)>svg:last-child {width:11px;height:11px;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-tool-row)>* {flex-grow:1;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-clipboard) :global(.nlx-text-tool) {width:auto;min-width:79px;flex:1;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-editing) {grid-template-columns:minmax(90px,1fr);}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-editing) :global(.nlx-text-tool) {width:100%;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-label) {font-size:13px;line-height:18px;}
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-group:not(:last-child))::after {height:66px;}
+}
+/* Allow wrapping when available ribbon width is reduced by a split layout. */
+@media screen and (min-width:1250px) {
+  .root :global(.nlx-editor-groups.nlx-exact-ribbon) {flex-wrap:wrap;}
+}
+
+/* Editors paragraph shading: reuse existing colour palette. */
+.root :global(.nlx-exact-paragraph) :global(.nlx-shading-clear){width:100%;margin-top:8px;justify-content:center;color:var(--nlx-ink);}
+
+/* Editors only: close the header gap and distribute width into controls,
+   not into empty space between groups. Keep the existing scroll model. */
+@media screen and (min-height:481px) {
+  .root :global(.nlx-workspace):has(> :global(.nlx-ribbon) :global(.nlx-exact-ribbon)) {
+    padding-top: 4px;
+  }
+  .root :global(.nlx-workspace) > :global(.nlx-ribbon):has(:global(.nlx-exact-ribbon)) {
+    top: 0;
+    margin-top: 0;
+    position: sticky;
+    z-index: 9;
+  }
+}
+@media screen and (min-width:1250px) {
+  .root :global(.nlx-editor-groups.nlx-exact-ribbon) {
+    column-gap: 0;
+    padding-inline: 0;
+  }
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-group) {
+    padding-inline: 4px;
+    grid-template-columns: minmax(max-content, 1fr);
+  }
+  .root :global(.nlx-exact-ribbon) :global(.nlx-tool-row) {
+    gap: 5px;
+    justify-content: flex-start;
+  }
+  .root :global(.nlx-exact-ribbon) :global(.nlx-tool-row) > :global(.nlx-menu-wrap),
+  .root :global(.nlx-exact-ribbon) :global(.nlx-tool-row) > :global(.nlx-color-toolbar) {
+    flex: 1 0 auto;
+    max-width: none;
+  }
+  .root :global(.nlx-exact-ribbon) :global(.nlx-tool-row) > :global(.nlx-menu-wrap) > :global(.nlx-menu-trigger),
+  .root :global(.nlx-exact-ribbon) :global(.nlx-tool-row) > :global(.nlx-color-toolbar) > :global(.nlx-tool) {
+    width: 100%;
+  }
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-group:not(:last-child))::after {
+    right: 0;
+    height: 66px;
+  }
+}
+
+/* Editors: Figma header separation and navigation tab spacing only. */
+@media screen {
+  .root :global(.nlx-workspace):has(> :global(.nlx-ribbon) :global(.nlx-exact-ribbon)) {
+    padding-top: 10px;
+  }
+  .root :global(.nlx-workspace) > :global(.nlx-ribbon):has(:global(.nlx-exact-ribbon)) {
+    top: 10px;
+    margin-top: 0;
+    padding-top: 10px;
+  }
+  .root :global(.nlx-ribbon):has(:global(.nlx-exact-ribbon)) :global(.nlx-tabs) {
+    gap: 24px;
+    padding-bottom: 8px;
+  }
+  .root :global(.nlx-ribbon):has(:global(.nlx-exact-ribbon)) :global(.nlx-tabs) button {
+    font-size: 16px;
+    line-height: 22px;
+    padding: 3px 0 2px;
+  }
+  .root :global(.nlx-ribbon):has(:global(.nlx-exact-ribbon)) :global(.nlx-tabs) button:global(.selected)::after {
+    bottom: -8px;
+    height: 5px;
+    width: 40px;
+  }
+}
+@media screen and (max-width: 1000px) {
+  .root :global(.nlx-ribbon):has(:global(.nlx-exact-ribbon)) :global(.nlx-tabs) { gap: 18px; }
+  .root :global(.nlx-ribbon):has(:global(.nlx-exact-ribbon)) :global(.nlx-tabs) button { font-size: 14px; }
+}
+@media screen and (max-height:480px) {
+  .root :global(.nlx-workspace) > :global(.nlx-ribbon):has(:global(.nlx-exact-ribbon)) { top: 0; }
+}
+
+/* Editors only: compact separation between ribbon and document panel. */
+@media screen {
+  .root :global(.nlx-workspace):has(> :global(.nlx-ribbon) :global(.nlx-exact-ribbon)) {
+    row-gap: 10px;
+  }
+}
+
+/* Editors only — consistent Figma spacing and isolated document scrolling. */
+@media screen {
+  .root :global(.nlx-workspace):has(> :global(.nlx-ribbon) :global(.nlx-exact-ribbon)) {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    row-gap: 12px;
+    background: var(--nlx-bg);
+    overflow: hidden;
+  }
+  .root :global(.nlx-workspace) > :global(.nlx-ribbon):has(:global(.nlx-exact-ribbon)) {
+    position: relative;
+    top: auto;
+    flex: 0 0 auto;
+    padding: 12px 16px;
+    background: var(--nlx-bg);
+    z-index: 9;
+  }
+  .root :global(.nlx-ribbon):has(:global(.nlx-exact-ribbon)) > :global(.nlx-ribbon-top) {
+    margin-bottom: 12px;
+  }
+  .root :global(.nlx-workspace):has(> :global(.nlx-ribbon) :global(.nlx-exact-ribbon)) > :global(.nlx-canvas-panel) {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    align-content: start;
+  }
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-group) {
+    padding-inline: 7px;
+    row-gap: 5px;
+  }
+  .root :global(.nlx-exact-ribbon) :global(.nlx-tool-row) { gap: 5px; }
+}
+@media screen and (min-width:1250px) {
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-group) {
+    grid-template-rows: 28px 28px 24px;
+  }
+  .root :global(.nlx-exact-ribbon) :global(.nlx-tool) { height:28px; }
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-group:not(:last-child))::after { height:61px; }
+}
+/* On short or narrow screens, allow the ribbon itself to scroll if needed. */
+@media screen and (max-height:560px), screen and (max-width:850px) {
+  .root :global(.nlx-workspace) > :global(.nlx-ribbon):has(:global(.nlx-exact-ribbon)) {
+    max-height: 45dvh;
+    overflow-y: auto;
+  }
+}
+
+/* Shared ribbon geometry: preserve every existing command and menu. */
+@media screen {
+  .root :global(.nlx-workspace) {
+    padding-top:12px; padding-bottom:12px; row-gap:12px;
+    background:var(--nlx-bg); overflow:hidden; min-height:0;
+    flex:1 1 0;
+  }
+  .root :global(.nlx-workspace) > :global(.nlx-ribbon) {
+    position:relative; top:auto; flex:0 0 auto; margin-top:0;
+    padding:12px 16px; background:var(--nlx-bg); z-index:9;
+    width:100%; box-sizing:border-box;
+  }
+  .root :global(.nlx-ribbon) > :global(.nlx-ribbon-top) {margin-bottom:12px;}
+  .root :global(.nlx-ribbon) :global(.nlx-tabs) {gap:24px;padding-bottom:8px;}
+  .root :global(.nlx-ribbon) :global(.nlx-tabs) button {font-size:16px;line-height:22px;padding:3px 0 2px;}
+  .root :global(.nlx-ribbon) :global(.nlx-tabs) button:global(.selected)::after {bottom:-8px;height:5px;width:40px;}
+  .root :global(.nlx-workspace) > :global(.nlx-canvas-panel),
+  .root :global(.nlx-workspace) > :global(.nlx-guide) {
+    flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;
+    scrollbar-gutter:stable;align-content:start;
+  }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups) {
+    width:100%;max-width:100%;min-height:86px;box-sizing:border-box;
+    display:flex;flex-wrap:wrap;align-items:stretch;gap:5px 0;padding:0 4px;
+  }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups) :global(.nlx-feature-unit) {
+    flex:0 1 auto;width:auto;min-width:0;max-width:100%;gap:0;align-items:stretch;
+  }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups) :global(.nlx-feature-group) {
+    width:auto;min-width:0;max-width:100%;min-height:0;padding:0 7px;
+    gap:5px;justify-content:flex-start;
+  }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups) :global(.nlx-feature-row) {
+    gap:5px;flex-wrap:wrap;align-items:center;
+  }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups) :global(.nlx-feature-menu) :global(.nlx-tool),
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups) :global(.nlx-feature-button) {
+    height:26px;min-height:26px;min-width:0;width:auto;padding:0 9px;gap:6px;font-size:13px;line-height:18px;
+  }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups) :global(.nlx-tool) svg {width:16px;height:16px;}
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups) :global(.nlx-menu-trigger) > svg:last-child {width:11px;height:11px;}
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups) :global(.nlx-ribbon-divider) {
+    width:1px;min-width:1px;flex:0 0 1px;height:61px;align-self:flex-start;background:#89959e;box-shadow:none;
+  }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups) :global(.nlx-view-direct-group) {padding:0 7px;gap:5px;justify-content:flex-start;}
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups) :global(.nlx-view-direct-button) {flex-direction:row;white-space:nowrap;}
+}
+@media screen and (min-width:1250px) {
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups) :global(.nlx-feature-menu) :global(.nlx-tool),
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups) :global(.nlx-feature-button) {height:28px;min-height:28px;font-size:14px;}
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups) {min-height:90px;}
+}
+@media screen and (max-width:1000px) {
+  .root :global(.nlx-ribbon) :global(.nlx-tabs) {gap:18px;}
+  .root :global(.nlx-ribbon) :global(.nlx-tabs) button {font-size:14px;}
+}
+@media screen and (max-height:560px), screen and (max-width:850px) {
+  .root :global(.nlx-workspace) > :global(.nlx-ribbon) {max-height:45dvh;overflow-y:auto;}
+}
+
+/* File ribbon only: Figma document and actions groups. */
+@media screen {
+  .root :global(.nlx-ribbon) :global(.nlx-feature-file) :global(.nlx-feature-unit) { flex:0 0 auto; max-width:100%; }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-file) :global(.nlx-feature-group) { display:flex; flex-direction:column; box-shadow:none; border-radius:0; padding:0 7px; gap:5px; }
+  .root :global(.nlx-feature-file) :global(.nlx-feature-unit):first-child { color:#67096e; }
+  .root :global(.nlx-feature-file) :global(.nlx-feature-unit):nth-child(2) { color:#087d85; }
+  .root :global(.nlx-feature-file) :global(.nlx-feature-group) :global(.nlx-tool) { color:inherit; }
+  .root :global(.nlx-feature-file) :global(.nlx-feature-row) { justify-content:flex-start; }
+  .root :global(.nlx-feature-file) :global(.nlx-exact-label) { margin-top:3px; align-self:center; line-height:18px; }
+  .root :global(.nlx-feature-file) :global(.nlx-menu) { color:var(--nlx-ink); }
+}
+
+/* File tab only: override legacy per-command icon accents. */
+.root :global(.nlx-ribbon) :global(.nlx-feature-file) :global(.nlx-feature-unit):first-child { --nlx-file-accent:#67096E; }
+.root :global(.nlx-ribbon) :global(.nlx-feature-file) :global(.nlx-feature-unit):nth-child(2) { --nlx-file-accent:#087D85; }
+.root :global(.nlx-ribbon) :global(.nlx-feature-file) :global(.nlx-feature-unit) :global(.nlx-feature-group) :global(.nlx-tool),
+.root :global(.nlx-ribbon) :global(.nlx-feature-file) :global(.nlx-feature-unit) :global(.nlx-feature-group) :global(.nlx-tool) > svg,
+.root :global(.nlx-ribbon) :global(.nlx-feature-file) :global(.nlx-feature-unit) :global(.nlx-feature-group) :global(.nlx-tool) > span,
+.root :global(.nlx-ribbon) :global(.nlx-feature-file) :global(.nlx-feature-unit) :global(.nlx-exact-label) { color:var(--nlx-file-accent); }
+
+/* Insert only: shared File/Editors geometry and Figma group accents. */
+.root :global(.nlx-feature-insert) :global(.nlx-feature-unit){flex:0 0 auto;max-width:100%;--insert-accent:#087D85;}
+.root :global(.nlx-feature-insert) :global(.nlx-feature-unit):nth-child(1){--insert-accent:#67096E;}
+.root :global(.nlx-feature-insert) :global(.nlx-feature-unit):nth-child(3){--insert-accent:#E91E63;}
+.root :global(.nlx-feature-insert) :global(.nlx-feature-unit):nth-child(4){--insert-accent:#2A7308;}
+.root :global(.nlx-feature-insert) :global(.nlx-feature-group){box-shadow:none;border-radius:0;gap:5px;padding:0 7px;}
+.root :global(.nlx-feature-insert) :global(.nlx-feature-row){justify-content:flex-start;}
+.root :global(.nlx-feature-insert) :global(.nlx-feature-group) :global(.nlx-tool),
+.root :global(.nlx-feature-insert) :global(.nlx-feature-group) :global(.nlx-tool)>svg,
+.root :global(.nlx-feature-insert) :global(.nlx-feature-group) :global(.nlx-tool)>span,
+.root :global(.nlx-feature-insert) :global(.nlx-exact-label){color:var(--insert-accent);}
+.root :global(.nlx-feature-insert) :global(.nlx-exact-label){align-self:center;margin-top:3px;line-height:18px;}
+.root :global(.nlx-feature-insert) :global(.nlx-menu){color:var(--nlx-ink);}
+
+/* Insert only: align all five groups on one desktop ribbon line. */
+@media screen and (min-width:1250px) {
+  .root :global(.nlx-ribbon) :global(.nlx-feature-insert) {
+    flex-wrap:nowrap; align-items:stretch; gap:0;
+  }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-insert) :global(.nlx-feature-unit) {
+    flex:0 1 auto; min-width:0;
+  }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-insert) :global(.nlx-feature-group) {
+    display:grid; grid-template-rows:28px 28px 24px;
+    align-content:start; align-items:center; padding-inline:5px; gap:5px;
+  }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-insert) :global(.nlx-feature-row) {
+    flex-wrap:nowrap; gap:4px;
+  }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-insert) :global(.nlx-feature-menu) :global(.nlx-tool),
+  .root :global(.nlx-ribbon) :global(.nlx-feature-insert) :global(.nlx-feature-button) {
+    padding-inline:5px; gap:4px; font-size:13px;
+  }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-insert) :global(.nlx-exact-label) {
+    grid-row:3; justify-self:center; align-self:center; white-space:nowrap;
+  }
+}
+
+/* Remaining tabs: shared compact ribbon presentation only. */
+@media screen {
+.root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) {display:flex;justify-content:flex-start;align-items:stretch;gap:0;flex-wrap:wrap;min-height:90px;}
+.root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) :global(.nlx-feature-unit) {flex:0 1 auto;width:max-content;max-width:100%;min-width:0;}
+.root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) :global(.nlx-feature-group), .root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) :global(.nlx-view-direct-group) {display:flex;flex-direction:column;flex:0 1 auto;width:max-content;max-width:100%;min-width:0;min-height:90px;padding:0 7px;gap:5px;box-shadow:none;border-radius:0;justify-content:flex-start;}
+.root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) :global(.nlx-feature-row), .root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) :global(.nlx-view-direct-items) {display:flex;align-items:center;justify-content:flex-start;gap:5px;flex-wrap:wrap;}
+.root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) :global(.nlx-exact-label) {margin-top:auto;align-self:center;line-height:18px;color:var(--nlx-group-accent,#67096e);}
+.root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) > :nth-child(1) {--nlx-group-accent:#67096e;}
+.root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) > :nth-child(2) {--nlx-group-accent:#087d85;}
+.root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) > :nth-child(3) {--nlx-group-accent:#2a7308;}
+.root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) > :nth-child(4) {--nlx-group-accent:#b52661;}
+.root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) :global(.nlx-tool), .root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) :global(.nlx-tool)>svg, .root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) :global(.nlx-tool)>span {color:var(--nlx-group-accent,#67096e);}
+.root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) :global(.nlx-menu) {color:var(--nlx-ink);}
+.root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) :global(.nlx-view-direct-group) {position:relative;}
+.root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) > :global(.nlx-view-direct-group):not(:first-child)::before {content:"";position:absolute;left:0;top:0;width:1px;height:61px;background:#89959e;}
+.root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) :global(.nlx-view-direct-items) {max-width:100%;}
+.root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) :global(.nlx-view-direct-button) {height:28px;min-height:28px;min-width:0;padding:0 7px;gap:5px;white-space:nowrap;}
+}
+@media screen and (min-width:1250px) {
+.root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) :global(.nlx-feature-menu) :global(.nlx-tool), .root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-file):not(.nlx-feature-insert)) :global(.nlx-feature-button) {height:28px;min-height:28px;padding-inline:7px;font-size:13px;gap:5px;}
+}
+
+/* Edit body only: fixed inset frame and internal scrolling. Preview and export retain paper styling. */
+@media screen {
+  .root :global(.nlx-canvas-panel):has(> :global(.nlx-editor-host):not([hidden])) {
+    overflow:hidden; scrollbar-gutter:auto; align-content:stretch;
+    grid-template-rows:minmax(0,1fr); padding:18px;
+  }
+  .root :global(.nlx-canvas-panel):has(> :global(.nlx-editor-host):not([hidden])):has(:global(.nlx-stats)) {
+    grid-template-rows:minmax(0,1fr) auto;
+  }
+  .root :global(.nlx-editor-host) > :global(.nlx-canvas):not([hidden]) {
+    height:100%; min-height:0; max-height:100%; align-self:stretch;
+    overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable;
+    border:1px solid #d0d0d0; border-radius:8px;
+    box-shadow:inset 2px 2px 3px #c4c4c4,inset -2px -2px 3px #fff;
+  }
+  .root :global(.nlx-editor-host) > :global(.nlx-canvas) > div:has(> :global(.tiptap)) {flex:1 0 auto; min-height:0;}
+  .root :global(.nlx-editor-host) :global(.tiptap) {min-height:100%; caret-color:#2f3547; cursor:text;}
+  .root :global(.tiptap) > :global(.nlx-empty-editor)::before {
+    content:attr(data-placeholder); color:#87919a; float:left; height:0;
+    pointer-events:none; font-style:normal; font-weight:400;
+  }
+}
+
+/* Edit area only: balanced frame spacing and full remaining viewport height. */
+@media screen {
+  .root :global(.nlx-workspace):has(> :global(.nlx-canvas-panel) > :global(.nlx-editor-host):not([hidden])) {
+    scrollbar-gutter:auto;
+    padding-bottom:8px;
+  }
+  .root :global(.nlx-workspace) > :global(.nlx-canvas-panel):has(> :global(.nlx-editor-host):not([hidden])) {
+    flex:1 1 0; min-height:0; height:auto; width:100%;
+    padding:12px; margin:0; overflow:hidden; scrollbar-gutter:auto;
+    grid-template-columns:minmax(0,1fr);
+  }
+  .root :global(.nlx-editor-host) > :global(.nlx-canvas):not([hidden]) {
+    width:100%; min-width:0; min-height:0; margin:0;
+    border:1px solid #d0d0d0; border-radius:7px;
+    scrollbar-width:thin; scrollbar-color:#b1bdc4 #eaeaea;
+    scrollbar-gutter:auto; overflow:auto;
+  }
+}
+
+/* Edit canvas only: remove the bottom border and its inset highlight. */
+@media screen {
+  .root :global(.nlx-editor-host) > :global(.nlx-canvas):not([hidden]) {
+    border-bottom:0;
+    box-shadow:inset 2px 0 3px -1px #c4c4c4,inset -2px 0 3px -1px #fff,inset 0 2px 3px -1px #c4c4c4;
+  }
+}
+
+/* Edit mode only: remove the complete bottom frame edge, including shadows. */
+@media screen {
+  .root :global(.nlx-workspace) > :global(.nlx-canvas-panel):has(> :global(.nlx-editor-host):not([hidden])) {
+    border-bottom:0 !important;
+    border-bottom-left-radius:0;
+    border-bottom-right-radius:0;
+    padding-bottom:0;
+    box-shadow:-4px 0 4px -4px #fff,4px 0 8px -4px #c4c4c4,0 -4px 4px -1px #fff,inset 0 3px 3px -1px #fff;
+  }
+  .root :global(.nlx-editor-host) > :global(.nlx-canvas):not([hidden]) {
+    border-bottom:0 !important;
+    border-bottom-left-radius:0 !important;
+    border-bottom-right-radius:0 !important;
+    clip-path:inset(0);
+  }
+  .root :global(.nlx-workspace):has(> :global(.nlx-canvas-panel) > :global(.nlx-editor-host):not([hidden])) {
+    padding-bottom:0;
+  }
+}
+
+/* Reports only: category accents; retain shared ribbon geometry. */
+@media screen {
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups.nlx-feature-reports:not(.nlx-feature-file):not(.nlx-feature-insert)) > :global(.nlx-feature-unit):nth-child(3) {--nlx-group-accent:#D63384;}
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups.nlx-feature-reports:not(.nlx-feature-file):not(.nlx-feature-insert)) > :global(.nlx-feature-unit):nth-child(4) {--nlx-group-accent:#2A7308;}
+}
+
+/* Reports only: keep desktop categories compact and left-aligned. */
+@media screen and (min-width:1250px) {
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups.nlx-feature-reports:not(.nlx-feature-file):not(.nlx-feature-insert)) > :global(.nlx-feature-unit) {
+    flex:0 1 auto; width:max-content;
+  }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups.nlx-feature-reports:not(.nlx-feature-file):not(.nlx-feature-insert)) :global(.nlx-feature-group) {
+    flex:0 1 auto; width:max-content;
+  }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups.nlx-feature-reports:not(.nlx-feature-file):not(.nlx-feature-insert)) :global(.nlx-feature-row) > :global(.nlx-feature-button) {
+    flex:0 0 auto; width:max-content; min-width:0; justify-content:center;
+  }
+}
+
+/* Reports only: align second-row buttons to the natural top-row column widths. */
+@media screen and (min-width:1250px) {
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups.nlx-feature-reports:not(.nlx-feature-file):not(.nlx-feature-insert)) > :global(.nlx-feature-unit) { gap:0; }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups.nlx-feature-reports:not(.nlx-feature-file):not(.nlx-feature-insert)) :global(.nlx-feature-group) { padding-inline:7px; }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups.nlx-feature-reports:not(.nlx-feature-file):not(.nlx-feature-insert)) > :global(.nlx-feature-unit):nth-child(1) :global(.nlx-feature-group) { display:grid; grid-template-columns:repeat(2,max-content); column-gap:5px; row-gap:5px; align-content:start; }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups.nlx-feature-reports:not(.nlx-feature-file):not(.nlx-feature-insert)) > :global(.nlx-feature-unit):nth-child(1) :global(.nlx-feature-group) > :global(.nlx-feature-row) { display:contents; }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups.nlx-feature-reports:not(.nlx-feature-file):not(.nlx-feature-insert)) > :global(.nlx-feature-unit):nth-child(1) :global(.nlx-feature-group) :global(.nlx-feature-row) > :global(.nlx-feature-button) { width:100%; min-width:0; justify-self:stretch; }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups.nlx-feature-reports:not(.nlx-feature-file):not(.nlx-feature-insert)) > :global(.nlx-feature-unit):nth-child(1) :global(.nlx-feature-group) > :global(.nlx-exact-label) { grid-column:1/-1; grid-row:3; justify-self:center; align-self:center; margin-top:0; }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups.nlx-feature-reports:not(.nlx-feature-file):not(.nlx-feature-insert)) > :global(.nlx-feature-unit):nth-child(2) :global(.nlx-feature-group) { display:grid; grid-template-columns:repeat(2,max-content); column-gap:5px; row-gap:5px; align-content:start; }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups.nlx-feature-reports:not(.nlx-feature-file):not(.nlx-feature-insert)) > :global(.nlx-feature-unit):nth-child(2) :global(.nlx-feature-group) > :global(.nlx-feature-row) { display:contents; }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups.nlx-feature-reports:not(.nlx-feature-file):not(.nlx-feature-insert)) > :global(.nlx-feature-unit):nth-child(2) :global(.nlx-feature-group) :global(.nlx-feature-row) > :global(.nlx-feature-button) { width:100%; min-width:0; justify-self:stretch; }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups.nlx-feature-reports:not(.nlx-feature-file):not(.nlx-feature-insert)) > :global(.nlx-feature-unit):nth-child(2) :global(.nlx-feature-group) > :global(.nlx-exact-label) { grid-column:1/-1; grid-row:3; justify-self:center; align-self:center; margin-top:0; }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups.nlx-feature-reports:not(.nlx-feature-file):not(.nlx-feature-insert)) > :global(.nlx-feature-unit):nth-child(3) :global(.nlx-feature-group) { display:grid; grid-template-columns:repeat(1,max-content); column-gap:5px; row-gap:5px; align-content:start; }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups.nlx-feature-reports:not(.nlx-feature-file):not(.nlx-feature-insert)) > :global(.nlx-feature-unit):nth-child(3) :global(.nlx-feature-group) > :global(.nlx-feature-row) { display:contents; }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups.nlx-feature-reports:not(.nlx-feature-file):not(.nlx-feature-insert)) > :global(.nlx-feature-unit):nth-child(3) :global(.nlx-feature-group) :global(.nlx-feature-row) > :global(.nlx-feature-button) { width:100%; min-width:0; justify-self:stretch; }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups.nlx-feature-reports:not(.nlx-feature-file):not(.nlx-feature-insert)) > :global(.nlx-feature-unit):nth-child(3) :global(.nlx-feature-group) > :global(.nlx-exact-label) { grid-column:1/-1; grid-row:3; justify-self:center; align-self:center; margin-top:0; }
+}
+
+/* Reports only: breathing room above and below subsection labels. */
+@media screen {
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups.nlx-feature-reports:not(.nlx-feature-file):not(.nlx-feature-insert)) > :global(.nlx-feature-unit):nth-child(n) :global(.nlx-feature-group) > :global(.nlx-exact-label) {
+    margin-top:4px;
+    margin-bottom:4px;
+  }
+}
+
+/* All other ribbon tabs: match Reports subsection label spacing only. */
+@media screen {
+  .root :global(.nlx-ribbon) :global(.nlx-exact-label) {
+    margin-top:4px !important;
+    margin-bottom:4px !important;
+  }
+}
+
+/* Align labels at the bottom of flex-based ribbon groups, including single-row groups. */
+@media screen {
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-insert):not(.nlx-feature-reports)) :global(.nlx-feature-group) > :global(.nlx-exact-label),
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups) :global(.nlx-view-direct-group) > :global(.nlx-exact-label) {
+    margin-top:auto !important;
+  }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups:not(.nlx-feature-insert):not(.nlx-feature-reports)) :global(.nlx-feature-group) > :global(.nlx-feature-row):has(+ :global(.nlx-exact-label)),
+  .root :global(.nlx-ribbon) :global(.nlx-feature-groups) :global(.nlx-view-direct-items):has(+ :global(.nlx-exact-label)) {
+    margin-bottom:4px;
+  }
+}
+
+/* Editors and Insert only: common label baseline and 4px vertical margins. */
+@media screen {
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-group) {
+    grid-template-rows:26px 26px minmax(30px,auto);
+  }
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-group) > :global(.nlx-exact-label),
+  .root :global(.nlx-ribbon) :global(.nlx-feature-insert) :global(.nlx-feature-group) > :global(.nlx-exact-label) {
+    grid-row:3;
+    align-self:center;
+    justify-self:center;
+    margin-top:4px !important;
+    margin-bottom:4px !important;
+  }
+}
+@media screen and (min-width:1250px) {
+  .root :global(.nlx-exact-ribbon) :global(.nlx-exact-group),
+  .root :global(.nlx-ribbon) :global(.nlx-feature-insert) :global(.nlx-feature-group) {
+    grid-template-rows:28px 28px minmax(30px,auto);
+  }
+}
+@media screen and (max-width:1249px) {
+  .root :global(.nlx-ribbon) :global(.nlx-feature-insert) :global(.nlx-feature-group) {
+    display:flex;
+    flex-direction:column;
+  }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-insert) :global(.nlx-feature-group) > :global(.nlx-exact-label) {
+    margin-top:auto !important;
+  }
+  .root :global(.nlx-ribbon) :global(.nlx-feature-insert) :global(.nlx-feature-group) > :global(.nlx-feature-row):has(+ :global(.nlx-exact-label)) {
+    margin-bottom:4px;
+  }
+}
+
+/* Edit mode only: display academic template content directly on the canvas. */
+@media screen {
+  .root :global(.nlx-editor-host) > :global(.nlx-canvas):not([hidden]) :global(.nlx-document) > [data-nlxp-academic-block][style*="background"] {
+    background: transparent !important;
+  }
+}
+
+/* Contextual ribbon: only visible while editing a selected object. */
+.root :global(.nlx-context-ribbon){display:flex;align-items:stretch;justify-content:flex-start;gap:0;overflow-x:auto;padding:2px 3px;min-width:0;}
+.root :global(.nlx-context-group){display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:space-between;padding:0 7px;min-width:0;}
+.root :global(.nlx-context-group)+:global(.nlx-context-group){border-left:1px solid #929da4;}
+.root :global(.nlx-context-buttons){display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,30px);grid-auto-columns:max-content;gap:4px 5px;align-items:center;}
+.root :global(.nlx-context-button){width:max-content;min-width:0;height:30px;padding:0 8px;gap:5px;font-size:12px;color:inherit;justify-content:flex-start;}
+.root :global(.nlx-context-button) svg{width:15px;height:15px;}
+.root :global(.nlx-context-group) > :global(.nlx-exact-label){margin:4px auto!important;color:inherit;}
+.root :global(.nlx-tabs) :global(.nlx-context-tab){color:var(--nlx-blue);}

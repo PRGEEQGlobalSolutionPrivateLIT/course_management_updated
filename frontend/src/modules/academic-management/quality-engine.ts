@@ -1,0 +1,3 @@
+const number=(v:string)=>typeof v==='string'&&v.trim()!==''&&Number.isFinite(Number(v))?Number(v):null;
+export function combinedScore(d:string,i:string,w:string):number|null{const a=number(d),b=number(i),c=number(w);if(a===null||b===null||c===null||[a,b,c].some(x=>x<0||x>100))return null;return (a*c+b*(100-c))/100}
+export function metricValue(method:string,n:string,d:string):number|null{const a=number(n),b=number(d);if(a===null||a<0)return null;if(method==='Count')return Number.isInteger(a)?a:null;if(b===null||b<=0)return null;if(method==='Percentage')return a<=b?a/b*100:null;if(method==='Ratio')return a/b;return null}

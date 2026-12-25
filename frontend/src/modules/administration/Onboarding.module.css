@@ -1,0 +1,67 @@
+.sidebar{width:240px;flex:0 0 240px;background:#DFE6E9;box-shadow:8px 8px 16px #C4C4C4,-8px -8px 16px white;padding:18px;display:flex;flex-direction:column;gap:16px;overflow:auto;z-index:1100}.sidebar h2{font-size:24px;text-align:center}.sidebar h2 span{color:#2D4CC8}.sidebar nav{display:grid;gap:14px}.sidebar a,.sidebar button{display:flex;align-items:center;gap:10px;padding:12px;border:0;border-radius:8px;background:#DFE6E9;color:#374151;text-decoration:none;font:600 14px 'Segoe UI',Arial;box-shadow:-4px -4px 8px white,4px 4px 8px #C4C4C4;cursor:pointer}.sidebar a:hover,.sidebar .active{color:#2D4CC8;box-shadow:inset -4px -4px 4px white,inset 4px 4px 4px #C4C4C4}.sidebar svg{width:20px;height:20px;flex:none}.collapsed{width:76px;flex-basis:76px;padding:10px}.collapsed h2{font-size:0}.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:20px 0}.form label,.field{display:grid;gap:8px;font-size:14px}.form input,.form select,.field select,.form textarea{width:100%;min-height:44px;padding:10px 12px;background:#DFE6E9;border:0;border-radius:8px;box-shadow:inset -4px -4px 4px white,inset 4px 4px 4px #C4C4C4;color:#2F3547;font:inherit}.table{display:grid;gap:12px;margin:20px 0}.table>div{display:flex;align-items:center;flex-wrap:wrap;gap:16px;padding:12px;box-shadow:inset -2px -2px 2px white,inset 2px 2px 2px #C4C4C4;border-radius:8px}.message{color:#2A7308!important}@media(max-width:700px){.sidebar{width:76px;flex-basis:76px;padding:8px}.sidebar h2{font-size:12px}.sidebar a{font-size:11px;flex-wrap:wrap;padding:8px}.form{grid-template-columns:1fr}}
+.action{align-self:end;min-height:44px;border:0;border-radius:8px;background:#2D4CC8;color:white;font:600 14px 'Segoe UI',Arial;padding:12px 20px;cursor:pointer;box-shadow:-4px -4px 4px white,4px 4px 8px #C4C4C4}.action:hover{background:#233eaa}.form input.check{width:18px;min-height:18px;vertical-align:middle;box-shadow:none}.table span{overflow-wrap:anywhere}
+
+.locationSelect{position:relative;display:block;min-width:0}.locationSelect svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:#526071;pointer-events:none}.form .locationSelect select{padding-left:40px;padding-right:30px;cursor:pointer}.form .locationSelect select:disabled{opacity:.65;cursor:not-allowed}.form .locationSelect select:focus-visible{outline:2px solid #526071;outline-offset:2px}
+.form label,.field{font-weight:600;color:#2F3547}.form input,.form select,.field select{min-height:48px}.table>div{border-radius:12px;padding:16px}.sidebar a:focus-visible,.sidebar button:focus-visible,.form input:focus-visible,.form select:focus-visible{outline:2px solid #526071;outline-offset:2px}.action{background:#DFE6E9;color:#2D4CC8}.action:hover{background:#DFE6E9;box-shadow:inset -4px -4px 4px white,inset 4px 4px 4px #C4C4C4}
+
+.registration{background:#DFE6E9;border-radius:14px;padding:20px 16px;color:#20252b;font-family:inherit;max-width:100%;box-sizing:border-box}.registration h2{margin:0 0 12px;color:#2D4CC8;font-size:20px;font-weight:600}.registration>p{margin:0 0 20px;color:#59636b;font-size:14px}.registrationForm{gap:16px 12px;margin:0}.registrationForm .sectionTitle{grid-column:1/-1;border-top:1px solid #c4cdd1;padding-top:24px;margin:4px 0 0;font-size:15px;font-weight:600;color:#2D4CC8}.registrationForm .sectionTitle:first-child{color:#20252b}.registrationForm label,.radioField legend{font-size:14px;font-weight:500;color:#505b63}.registrationForm input:not([type=radio]),.registrationForm textarea,.registrationForm select{box-sizing:border-box;background:#DFE6E9;border:1px solid #bdc8ce;box-shadow:none;min-height:46px;border-radius:8px;font-size:14px}.registrationForm select{border-radius:24px;cursor:pointer;padding-right:30px}.registrationForm textarea{resize:vertical;min-height:70px}.registrationForm .fullWidth,.radioField,.submitRow{grid-column:1/-1}.radioField{border:0;padding:0;margin:0;min-width:0}.radioField legend{padding:0;margin-bottom:12px}.radioRow{display:flex;gap:20px;flex-wrap:wrap}.registrationForm .radioRow label{display:flex;align-items:center;gap:8px;color:#20252b;font-size:15px;font-weight:400;cursor:pointer}.registrationForm .radioRow input{appearance:auto;width:20px;height:20px;min-height:0;margin:0;padding:0;box-shadow:none;accent-color:#101719;cursor:pointer}.registrationForm input:focus-visible,.registrationForm select:focus-visible,.registrationForm textarea:focus-visible{outline:2px solid #788791;outline-offset:1px}.submitRow{display:flex;justify-content:flex-end}.registrationForm .action{border:1px solid #bdc8ce;box-shadow:none}.registrationForm .locationSelect select{padding-left:40px}@media(max-width:700px){.registration{padding:16px}.radioRow{gap:12px}}
+
+/* Registration-only neumorphic treatment: preserve reference layout. */
+.registration {
+  --registration-light: #f8fcfd;
+  --registration-dark: #b9c3c9;
+  box-shadow: 7px 7px 15px var(--registration-dark), -7px -7px 15px var(--registration-light);
+}
+.registrationForm input:not([type=radio]),
+.registrationForm textarea,
+.registrationForm select {
+  border: 1px solid transparent;
+  box-shadow: inset 4px 4px 8px var(--registration-dark), inset -4px -4px 8px var(--registration-light);
+  transition: box-shadow .18s ease, border-color .18s ease;
+}
+.registrationForm select { border-radius: 24px; }
+.registrationForm input:not([type=radio]):hover,
+.registrationForm textarea:hover,
+.registrationForm select:not(:disabled):hover { border-color: #b9c3c9; }
+.registrationForm input:not([type=radio]):focus-visible,
+.registrationForm textarea:focus-visible,
+.registrationForm select:focus-visible {
+  outline: none;
+  border-color: #788791;
+  box-shadow: inset 5px 5px 9px var(--registration-dark), inset -5px -5px 9px var(--registration-light);
+}
+.registrationForm .radioRow input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 20px;
+  border: 1px solid #c5cfd4;
+  border-radius: 50%;
+  background: #DFE6E9;
+  box-shadow: 2px 2px 5px var(--registration-dark), -2px -2px 5px var(--registration-light);
+  display: grid;
+  place-content: center;
+}
+.registrationForm .radioRow input::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2D4CC8;
+  transform: scale(0);
+}
+.registrationForm .radioRow input:checked {
+  box-shadow: inset 2px 2px 4px var(--registration-dark), inset -2px -2px 4px var(--registration-light);
+}
+.registrationForm .radioRow input:checked::before { transform: scale(1); }
+.registrationForm .radioRow input:focus-visible { outline: 2px solid #788791; outline-offset: 3px; }
+.registrationForm .radioRow input:disabled { opacity: .55; cursor: not-allowed; }
+.registrationForm .action {
+  border: 1px solid transparent;
+  box-shadow: 5px 5px 10px var(--registration-dark), -5px -5px 10px var(--registration-light);
+  transition: box-shadow .18s ease;
+}
+.registrationForm .action:hover,
+.registrationForm .action:active {
+  box-shadow: inset 4px 4px 8px var(--registration-dark), inset -4px -4px 8px var(--registration-light);
+}
+.registrationForm .action:focus-visible { outline: 2px solid #788791; outline-offset: 3px; }

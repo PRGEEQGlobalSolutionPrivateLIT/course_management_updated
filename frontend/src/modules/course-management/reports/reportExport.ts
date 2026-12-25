@@ -1,0 +1,2 @@
+import type {ReportTable} from './reportEngine';
+export function exportCsv(title:string,t:ReportTable){const quote=(v:string)=>'"'+(/^[=+\-@\t\r]/.test(v)?"'"+v:v).replace(/"/g,'""')+'"';const blob=new Blob(['\ufeff'+[t.headers,...t.records].map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=title.replace(/[^a-z0-9]+/gi,'-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}

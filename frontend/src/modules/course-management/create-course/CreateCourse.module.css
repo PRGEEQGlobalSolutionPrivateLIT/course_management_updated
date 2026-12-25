@@ -1,0 +1,1387 @@
+.shell{--bg:#DFE6E9;--blue:#2D4CC8;--green:#2A7308;--raised:-4px -4px 4px #FFFFFF,4px 4px 4px #C4C4C4;--inset:inset -4px -4px 4px #FFFFFF,inset 4px 4px 4px #C4C4C4;--small:-2px -2px 2px #FFFFFF,2px 2px 2px #C4C4C4;position:fixed;inset:0;display:flex;width:100%;height:100dvh;overflow:hidden;background:var(--bg);color:#374151;font:16px/24px 'Segoe UI',Inter,Arial,sans-serif;letter-spacing:.02em}
+.shell *{box-sizing:border-box}.workspace{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}.workspace>header{flex-shrink:0}.main{flex:1;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:24px;display:flex;flex-direction:column;gap:24px;scrollbar-width:thin}.main h1{font-size:20px;line-height:28px;color:var(--blue);margin:0 0 8px;font-weight:700}.main h2,.dialog h2{font-size:18px;line-height:26px;margin:0;font-weight:700}.main p,.dialog p{margin:0;color:#374151}.main button,.dialog button,.footer a{font:600 16px/24px 'Segoe UI',Inter,Arial,sans-serif;letter-spacing:inherit;color:#374151;border:0;background:var(--bg);box-shadow:var(--raised);border-radius:8px;min-height:44px;padding:8px 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none}.main button:hover,.dialog button:hover,.footer a:hover{color:var(--green)}.main button:disabled{cursor:not-allowed;opacity:.55}.main :focus-visible,.dialog :focus-visible{outline:2px solid #526071;outline-offset:2px}.crumb{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.crumb a{color:inherit;text-decoration:none}.crumb strong,.main p b{color:var(--blue)}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;align-items:start}.panel{padding:24px;border-radius:8px;box-shadow:var(--small);min-width:0;display:flex;flex-direction:column;gap:24px}.stepNav{padding:16px;gap:12px}.main .stepNav button{width:100%;justify-content:flex-start;text-align:left;min-height:44px;padding:8px 10px;border:1px solid #C4C4C4;box-shadow:none;border-radius:4px;font-weight:400}.main .stepNav button:disabled{opacity:1;color:#526071}.stepNav button span{flex:0 0 24px;height:24px;border-radius:50%;background:#C4C4C4;display:grid;place-items:center;font-size:14px}.main .stepNav .active{border-color:var(--blue);color:var(--blue);font-weight:600}.stepNav .active span{background:var(--blue);color:white}.main .stepNav .completed{border-color:var(--green)}.stepNav .completed span{background:var(--green);color:white}.stepBody{min-height:600px}.stepBody>h2+p{margin-top:-16px}.templateGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.main .templateCard{min-height:190px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;gap:10px;padding:20px;border-radius:20px;box-shadow:var(--inset);font-weight:400}.templateIcon{display:grid;place-items:center;min-width:56px;height:44px;padding:0 10px;border-radius:8px;box-shadow:var(--raised);font-size:20px;font-weight:600}.templateCard strong{font-size:18px;line-height:24px}.templateCard small{font-size:14px;line-height:22px}.main .selectedTemplate strong,.main .selectedTemplate .templateIcon{color:var(--green)}.selectedTemplate .templateIcon{border:1px solid var(--green)}.templateNote{display:flex;align-items:center;gap:14px;border:1px solid #C05512;border-radius:4px;padding:16px;color:#C05512;margin-top:12px}.templateNote span{font-size:24px}.structureCount{font-size:14px}.grid,.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}.stepBody[data-step='1']>.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.stepBody[data-step='1'] label:has(textarea){grid-column:1/-1}.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.row input{flex:1;min-width:120px}.main label,.dialog label{display:flex;flex-direction:column;gap:8px;font-size:16px;font-weight:600;min-width:0}.main input,.dialog input,.main textarea,.dialog textarea,.main .trigger,.dialog .trigger{width:100%;min-width:0;min-height:58px;padding:12px 24px;border:0;border-radius:8px;background:var(--bg);box-shadow:var(--inset);color:#374151;font:400 16px/24px 'Segoe UI',Inter,Arial,sans-serif}.main textarea,.dialog textarea{min-height:120px;resize:vertical}.main input:focus,.dialog input:focus,.main textarea:focus,.dialog textarea:focus{outline:none;box-shadow:var(--inset),0 0 0 1px #84929b}.drop{position:relative;min-width:0}.main .trigger,.dialog .trigger{justify-content:space-between;text-align:left;overflow-wrap:anywhere}.chevron{width:9px;height:9px;border-right:2px solid #374151;border-bottom:2px solid #374151;transform:rotate(45deg);flex:none;margin-bottom:4px}.chevron[data-open=true]{transform:rotate(225deg);margin-top:6px}.menu{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:20;background:var(--bg);box-shadow:var(--raised);border-radius:8px;max-height:240px;overflow:auto;overscroll-behavior:contain;padding:8px;display:grid;gap:4px}.main .menu button,.dialog .menu button{box-shadow:none;text-align:left;justify-content:flex-start;font-weight:400;white-space:normal;overflow-wrap:anywhere}.main .menu button:hover,.dialog .menu button:hover{box-shadow:var(--inset);color:var(--green)}.footer{display:flex;align-items:center;justify-content:flex-end;gap:24px;flex-wrap:wrap;margin-top:auto;padding-top:32px;padding-bottom:24px}.main .footer button,.dialog .footer button,.footer a{min-height:56px;min-width:140px;border-radius:32px;padding:12px 24px;font-size:20px;font-weight:600}.footer button:first-child{margin-right:auto}.main .primary,.dialog .primary{color:var(--green);border:1px solid var(--green)}.banner{padding:24px;color:white;border-radius:8px;min-height:140px;overflow-wrap:anywhere}.lesson{padding:16px;border-radius:12px;border:1px solid #B6BDC1;display:grid;gap:16px}.topic{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #C4C4C4;padding:10px 0}.topic strong{flex:1}.tag{font-size:14px;color:var(--blue);border:1px solid currentColor;padding:2px 8px;border-radius:4px}.error{color:#B42318!important}.success{color:var(--green)!important}.overlay{position:fixed;inset:0;z-index:5000;background:#26323855;display:grid;place-items:center;padding:24px}.dialog{width:min(960px,100%);max-height:90dvh;overflow:auto;overscroll-behavior:contain;background:var(--bg);box-shadow:var(--raised);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:24px}.selector{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px}.selector nav{display:grid;gap:10px;align-content:start}.selector nav button{justify-content:flex-start;text-align:left}.dialog .active{color:var(--blue);box-shadow:var(--inset)}.dialog pre{white-space:pre-wrap;overflow-wrap:anywhere}.dialog .tiles button{min-height:64px}.dialog .tiles{gap:16px}
+@media(max-width:1200px){.templateGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.stepBody[data-step='1']>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:1000px){.layout{grid-template-columns:1fr}.stepNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.main{padding:16px}.panel{padding:16px}.grid,.tiles,.selector,.templateGrid,.stepBody[data-step='1']>.grid{grid-template-columns:1fr;gap:16px}.overlay{padding:12px}.dialog{padding:16px}.main .footer button,.dialog .footer button,.footer a{font-size:16px;min-width:0;padding:8px 16px}.footer{gap:12px}.stepBody{min-height:0}}
+
+/* Create Course Figma reference: local workspace only. */
+.main{container-type:inline-size;gap:24px;padding:24px;}
+.crumb{gap:12px;line-height:24px;}
+.pageHeading{align-items:center;gap:16px;}
+.main .pageHeading h1{font-size:24px;line-height:32px;margin:0 0 8px;}
+.pageHeading p{font-size:14px;line-height:22px;}
+.main .pageHeading>button{min-height:48px;padding:12px 24px;font-weight:700;}
+.layout{grid-template-columns:232px minmax(0,1fr);gap:16px;}
+.layout>.panel{box-shadow:-2px -2px 2px #fff,2px 2px 2px #C4C4C4;border-radius:8px;}
+.stepNav{padding:12px;gap:12px;}
+.main .stepNav button{min-height:40px;padding:7px 9px;gap:8px;font-size:14px;line-height:24px;white-space:normal;}
+.stepNav button span{flex-basis:20px;height:20px;font-size:12px;line-height:20px;}
+.main .stepNav button:disabled{color:#374151;}
+.stepBody[data-step='0']{padding:16px;gap:16px;min-height:720px;}
+.stepBody[data-step='0']>h2{font-size:18px;line-height:26px;}
+.stepBody[data-step='0']>h2+p{margin-top:-8px;font-size:14px;line-height:22px;}
+.templateGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+.main .templateCard{min-height:156px;padding:16px;gap:6px;border-radius:16px;box-shadow:inset 2px 2px 2px #C4C4C4,inset -2px -2px 2px #fff;}
+.templateIcon{min-width:58px;height:40px;font-size:20px;line-height:24px;margin-bottom:10px;box-shadow:var(--small);}
+.templateCard strong{font-size:16px;line-height:22px;}
+.templateCard small{font-size:13px;line-height:20px;}
+.templateNote{margin-top:16px;min-height:50px;padding:10px 20px;font-size:14px;line-height:22px;}
+.stepBody[data-step='0'] .structureCount{margin-top:-6px;font-size:13px;line-height:20px;}
+.stepBody[data-step='0'] .footer{margin-top:32px;padding:8px 4px 56px;gap:24px;}
+.main .stepBody[data-step='0'] .footer button,.stepBody[data-step='0'] .footer a{min-height:54px;min-width:148px;font-size:20px;}
+.main .stepBody[data-step='0'] .footer button:first-child{min-width:132px;opacity:1;}
+@container (max-width:920px){.layout{grid-template-columns:200px minmax(0,1fr)}.templateGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:650px){.layout{grid-template-columns:1fr}.stepNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.stepBody[data-step='0']{min-height:0}.stepBody[data-step='0'] .footer{padding-bottom:16px;gap:12px}.main .stepBody[data-step='0'] .footer button,.stepBody[data-step='0'] .footer a{min-width:0;font-size:16px;padding:8px 16px}}
+@container (max-width:400px){.templateGrid{grid-template-columns:1fr}}
+
+/* Green hover only; retain existing active-step and selected-state styling. */
+.main .stepNav button:not(:disabled):hover,.main .templateCard:not(:disabled):hover,.main .trigger:not(:disabled):hover,.dialog .trigger:not(:disabled):hover,.dialog .active:not(:disabled):hover{color:var(--green)}
+.main .templateCard:not(:disabled):hover .templateIcon{color:var(--green);border-color:var(--green)}
+.main .templateCard:not(:disabled):hover strong{color:var(--green)}
+
+/* Metadata — Figma three-column layout */
+.stepBody[data-step='1']{padding:16px;gap:24px}.stepBody[data-step='1']>h2+p{margin-top:-16px;font-size:14px}.metaGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 16px}.main .metaGrid label,.main .stepBody[data-step='1']>label{font-weight:400;gap:6px}.main .metaGrid input,.main .metaGrid .trigger{min-height:44px;height:44px;padding:8px 14px;font-size:16px}.tagField{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;padding:6px 8px;box-shadow:var(--inset);border-radius:8px}.main .tagField input{flex:1;min-width:35px;width:40px;box-shadow:none;height:28px;min-height:28px;padding:2px}.main .tagField button{font-size:12px;min-height:24px;padding:0 7px;border-radius:14px;color:var(--blue);box-shadow:var(--small)}.main .tagField button:hover{color:var(--green)}.summaryEditor{box-shadow:var(--inset);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px}.summaryTools{display:flex;gap:8px;flex-wrap:wrap;padding:8px;box-shadow:var(--raised);border-radius:4px}.main .summaryTools button{min-height:32px;padding:4px 12px;box-shadow:var(--small)}.main .summaryEditor textarea{box-shadow:none;min-height:80px;padding:8px;resize:vertical}.durationSummary{border:1px solid var(--blue);border-radius:6px;padding:10px 16px;color:var(--blue);background:#2D4CC808;font-size:14px}.stepBody[data-step='1'] .footer{margin-top:16px;padding:8px 4px 24px;gap:24px}.main .stepBody[data-step='1'] .footer button,.stepBody[data-step='1'] .footer a{min-height:54px;min-width:148px;font-size:20px}@container(max-width:920px){.metaGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@container(max-width:650px){.metaGrid{grid-template-columns:1fr}.main .stepBody[data-step='1'] .footer button,.stepBody[data-step='1'] .footer a{min-width:0;font-size:16px;padding:8px 16px}}
+
+/* Neumorphic dropdown options and independent scrollbar. */
+.menu {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 4px 6px;
+  justify-content: flex-start;
+  align-content: start;
+  max-height: 240px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: auto;
+  scrollbar-color: #aeb8bd #DFE6E9;
+  border-radius: 8px;
+  box-shadow: var(--raised);
+}
+.main .menu button, .dialog .menu button {
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 8px;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+  margin: 0;
+  justify-content: flex-start;
+  align-items: center;
+  color: #374151;
+}
+.main .menu button:hover, .dialog .menu button:hover,
+.main .menu button:active, .dialog .menu button:active {
+  box-shadow: none;
+  color: var(--green);
+}
+.main .menu button:focus-visible, .dialog .menu button:focus-visible {
+  outline: 1px solid var(--green);
+  outline-offset: -2px;
+  color: var(--green);
+  box-shadow: none;
+}
+.menu::-webkit-scrollbar { width: 10px; }
+.menu::-webkit-scrollbar-track {
+  background: #DFE6E9;
+  border-radius: 12px;
+  box-shadow: inset 2px 2px 3px #C4C4C4, inset -2px -2px 3px #FFFFFF;
+  margin: 8px 0;
+}
+.menu::-webkit-scrollbar-thumb {
+  background: #aeb8bd;
+  border: 2px solid #DFE6E9;
+  border-radius: 12px;
+  box-shadow: inset -1px -1px 2px #909da3, inset 1px 1px 2px #e9eff1;
+}
+.menu::-webkit-scrollbar-thumb:hover { background: #8e9ba1; }
+.menu::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+@supports selector(::-webkit-scrollbar) {
+  .menu { scrollbar-color: auto; scrollbar-width: auto; }
+}
+
+.main .menu button[aria-pressed="true"], .dialog .menu button[aria-pressed="true"] { box-shadow: none; color: var(--green); }
+
+/* Metadata: long names and selected values without clipping or column overflow. */
+.metaGrid { align-items: start; }
+.main .metaGrid > label { min-width: 0; align-self: start; }
+.main .metaGrid .trigger { height: auto; min-height: 44px; align-items: center; padding: 10px 14px; gap: 10px; }
+.triggerText { flex: 1 1 0; min-width: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; line-height: 24px; }
+.main .metaGrid .trigger .chevron { flex: 0 0 9px; }
+.main .stepBody[data-step='1'] .metaGrid .courseNameField { grid-column: auto; }
+.main .metaGrid .courseNameInput { min-height: 44px; height: auto; padding: 10px 14px; line-height: 24px; overflow-wrap: anywhere; resize: vertical; }
+@supports (field-sizing: content) { .main .metaGrid .courseNameInput { field-sizing: content; resize: none; } }
+.main .metaGrid .courseNameInput:focus { outline: none; box-shadow: var(--inset); }
+.main .metaGrid .menu button { overflow-wrap: anywhere; white-space: normal; text-align: left; }
+/* Metadata controls and Image & Card Figma layout */
+.summaryEditor textarea {overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#aeb8bd #DFE6E9;}
+.summaryEditor textarea::-webkit-scrollbar{width:10px}
+.summaryEditor textarea::-webkit-scrollbar-track{background:#DFE6E9;border-radius:12px;box-shadow:inset 2px 2px 3px #C4C4C4,inset -2px -2px 3px #fff}
+.summaryEditor textarea::-webkit-scrollbar-thumb{background:#aeb8bd;border:2px solid #DFE6E9;border-radius:12px;box-shadow:inset -1px -1px 2px #909da3,inset 1px 1px 2px #e9eff1}
+.summaryEditor textarea::-webkit-scrollbar-button{display:none;width:0;height:0}
+@supports selector(::-webkit-scrollbar){.summaryEditor textarea{scrollbar-width:auto;scrollbar-color:auto}}
+.main .tagField button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:28px;max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:3px 8px;line-height:18px}
+.tagIcon{display:grid;place-items:center;flex:0 0 18px;width:18px;height:18px;font-size:18px;line-height:1;font-weight:600}
+.main .tagField .addTag{width:30px;height:30px;min-height:30px;padding:0;flex:none;border-radius:50%}
+.stepBody[data-step='2']{padding:16px;gap:28px;min-height:720px}
+.stepBody[data-step='2']>h2+p{margin-top:-20px;font-size:14px}
+.visualGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px;align-items:start}
+.main .visualGrid label{font-weight:400;gap:8px}
+.imageField,.visualField{display:flex;flex-direction:column;gap:8px;min-width:0}
+.imageField small{font-size:13px;color:#526071}
+.filePicker,.swatches{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;box-shadow:var(--inset);border-radius:8px;min-width:0}
+.main .filePicker input{width:120px;flex:0 0 120px;min-height:32px;padding:0;box-shadow:none;font-size:0;overflow:hidden}
+.filePicker input::file-selector-button{font:400 14px/24px 'Segoe UI',Arial,sans-serif;color:#374151;background:var(--bg);border:0;border-radius:4px;box-shadow:var(--small);padding:4px 12px;cursor:pointer;margin:2px}
+.filePicker input::file-selector-button:hover{color:var(--green)}
+.filePicker>span{font-size:13px;min-width:0;flex:1;overflow-wrap:anywhere}
+.main .filePicker button{display:grid;place-items:center;align-self:center;flex:0 0 30px;width:30px;height:30px;min-width:30px;min-height:30px;padding:0;margin:0;font-size:20px;line-height:1;font-weight:500;letter-spacing:0;text-align:center;border-radius:6px;box-shadow:var(--small)}
+.swatches{flex-wrap:wrap}
+.main .swatches button{width:28px;height:28px;min-height:28px;padding:0;border:3px solid #DFE6E9;border-radius:50%;box-shadow:var(--small);flex:none}
+.main .swatches button[aria-pressed=true]{outline:1px solid #374151;outline-offset:1px}
+.main .swatches button:hover{outline:2px solid var(--green)}
+.main .visualGrid .trigger{min-height:48px;padding:10px 14px}
+.previewFrame{padding:14px;box-shadow:var(--inset);border-radius:8px;min-width:0}
+.previewCard{overflow:hidden;border-radius:8px;box-shadow:var(--small);min-width:0;overflow-wrap:anywhere}
+.previewCover{position:relative;min-height:84px;display:flex;align-items:flex-end;color:white;overflow:hidden}
+.previewCover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.previewCover>div{position:relative;width:100%;padding:16px}
+.previewCover:has(img)>div{background:#0008}
+.main .previewCover h2{color:white;font-size:18px}
+.previewCover span,.previewInfo small{font-size:13px}
+.previewInfo{display:flex;flex-direction:column;gap:10px;padding:16px}
+.previewPrice{background:#c7d9be;color:#2A7308;padding:3px 10px;font-size:13px;border-radius:3px}
+.bannerImage{display:block;width:100%;aspect-ratio:8/3;object-fit:cover}
+.previewBadges{display:flex;gap:8px;flex-wrap:wrap;font-size:12px}
+.previewBadges span{border:1px solid #526071;border-radius:12px;padding:0 8px}
+.main .previewInfo button{align-self:flex-start;min-height:36px;font-size:14px;padding:4px 12px}
+@container (max-width:760px){.visualGrid{grid-template-columns:1fr}}
+@media(max-width:700px){.visualGrid{grid-template-columns:1fr}.stepBody[data-step='2']{min-height:0}}
+
+/* Centre the image removal cross geometrically, independent of font metrics. */
+.main .filePicker > button {
+  position: relative;
+  display: block;
+  align-self: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  margin: 0;
+  font-size: 0;
+  line-height: 0;
+  gap: 0;
+}
+.main .filePicker > button::before,
+.main .filePicker > button::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 1.8px;
+  border-radius: 1px;
+  background: currentColor;
+  pointer-events: none;
+}
+.main .filePicker > button::before { transform: translate(-50%, -50%) rotate(45deg); }
+.main .filePicker > button::after { transform: translate(-50%, -50%) rotate(-45deg); }
+/* Step 4 only: Figma chapter / lesson / topic hierarchy */
+.stepBody[data-step='3']{padding:16px;gap:20px}.structureHeader,.structureActions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.structureHeader{justify-content:space-between}.structureHeader p{font-size:14px;margin-top:6px}.structureActions{justify-content:flex-end}.main .structureActions button,.main .chapterLine button,.main .lessonLine button{font-weight:400;min-height:40px;padding:8px 12px;white-space:nowrap;box-shadow:var(--small)}.structurePath{border:1px solid var(--blue);color:var(--blue);padding:10px 14px;border-radius:4px;font-size:14px;overflow-wrap:anywhere}.structureEmpty{border:1px dashed #777fbd;border-radius:8px;padding:32px 16px;text-align:center}.main .structureEmpty button{box-shadow:none;padding:0;min-height:0;color:var(--blue);text-decoration:underline}.chapterBox,.structureLesson{display:flex;flex-direction:column;min-width:0;gap:16px;padding:16px;border-radius:8px}.chapterBox{box-shadow:var(--small)}.structureLesson{box-shadow:inset 2px 2px 2px #C4C4C4,inset -2px -2px 2px #fff}.chapterLine,.lessonLine,.structureTopic{display:grid;align-items:center;gap:12px;grid-template-columns:minmax(0,1fr) auto auto}.lessonLine{grid-template-columns:minmax(0,1fr) auto}.structureTopic{grid-template-columns:minmax(90px,130px) minmax(0,1fr) 38px 38px}.main .chapterBox input{min-height:42px;padding:9px 14px}.main .typeLabel{font-size:13px;line-height:18px;font-weight:500;min-height:42px;padding:8px;overflow-wrap:anywhere;box-shadow:var(--small)}.main .topicAction,.main .topicRemove,.main .topicToolbar button{width:38px;height:38px;min-height:38px;padding:0;display:grid;place-items:center;box-shadow:var(--small);flex:none}.main .topicRemove{color:#b51d35}.topicToolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:16px}.topicToolbar span{font-size:14px;font-weight:600}.stepBody[data-step='3'] > .footer{margin-top:auto;padding:24px 4px 8px;flex-shrink:0;}.dialog{scrollbar-width:thin;scrollbar-color:#9da9af #DFE6E9}.dialog::-webkit-scrollbar{width:8px}.dialog::-webkit-scrollbar-track{background:#DFE6E9;box-shadow:inset 2px 2px 3px #C4C4C4;border-radius:8px}.dialog::-webkit-scrollbar-thumb{background:#9da9af;border:2px solid #DFE6E9;border-radius:8px}.dialog::-webkit-scrollbar-button{display:none}@container(max-width:650px){.chapterLine,.lessonLine{grid-template-columns:1fr auto}.chapterLine input{grid-column:1/-1}.structureTopic{grid-template-columns:minmax(0,1fr) 38px 38px}.structureTopic .typeLabel{grid-column:1/-1;justify-self:start}.structureActions{justify-content:flex-start}}
+
+/* Keep the Structure footer at the bottom of its card, in normal document flow. */
+.stepBody[data-step="3"]{align-self:stretch;min-height:600px;}
+@container(max-width:650px){.stepBody[data-step="3"]{min-height:0}.stepBody[data-step="3"] > .footer{gap:12px;padding:24px 0 8px}.main .stepBody[data-step="3"] > .footer button,.stepBody[data-step="3"] > .footer a{min-width:0;font-size:16px;padding:8px 16px}}
+
+.hierarchyConfig{display:grid;gap:16px;margin:16px 0;min-width:0}.hierarchyConfig>label{width:min(100%,340px)}
+
+/* Step 4: consistent card sizing and alignment, without changing other steps. */
+.stepBody[data-step="3"] { width:100%; min-width:0; padding:20px; gap:24px; container-type:inline-size; }
+.stepBody[data-step="3"] .hierarchyConfig { margin:0; gap:16px; }
+.stepBody[data-step="3"] .hierarchyConfig > label { width:min(100%,340px); font-weight:400; }
+.main .stepBody[data-step="3"] .hierarchyConfig .trigger { min-height:44px; padding:10px 14px; }
+.stepBody[data-step="3"] .chapterBox,
+.stepBody[data-step="3"] .structureLesson { width:100%; max-width:100%; min-width:0; height:auto; flex-shrink:0; padding:20px; gap:20px; }
+.stepBody[data-step="3"] .chapterLine,
+.stepBody[data-step="3"] .lessonLine { width:100%; min-width:0; gap:12px; align-items:center; }
+.stepBody[data-step="3"] .chapterLine { grid-template-columns:minmax(0,1fr) auto auto; }
+.stepBody[data-step="3"] .lessonLine { grid-template-columns:minmax(0,1fr) auto; }
+.main .stepBody[data-step="3"] .chapterBox input { height:44px; min-height:44px; padding:10px 14px; line-height:24px; }
+.main .stepBody[data-step="3"] .chapterLine button,
+.main .stepBody[data-step="3"] .lessonLine button { height:44px; min-height:44px; padding:8px 14px; align-self:center; }
+.stepBody[data-step="3"] .topicToolbar { width:100%; gap:12px; padding:12px 0 4px; align-items:center; }
+.main .stepBody[data-step="3"] .topicToolbar button { width:40px; height:40px; min-height:40px; flex:0 0 40px; display:grid; place-items:center; padding:0; }
+.stepBody[data-step="3"] .topicToolbar button svg { display:block; margin:0; }
+.stepBody[data-step="3"] .structureTopic { width:100%; min-width:0; }
+@container (max-width:520px) {
+ .stepBody[data-step="3"] .chapterBox, .stepBody[data-step="3"] .structureLesson { padding:12px; gap:16px; }
+ .stepBody[data-step="3"] .chapterLine { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .stepBody[data-step="3"] .chapterLine input { grid-column:1/-1; }
+ .stepBody[data-step="3"] .lessonLine { grid-template-columns:minmax(0,1fr) auto; }
+ .stepBody[data-step="3"] .structureTopic { grid-template-columns:minmax(0,1fr) 38px 38px; }
+ .stepBody[data-step="3"] .structureTopic .typeLabel { grid-column:1/-1; }
+ .stepBody[data-step="3"] .topicToolbar { gap:10px; }
+}
+
+/* Step 4: compact widths, aligned to the content rather than the entire panel. */
+.stepBody[data-step="3"] .hierarchyConfig > label { width:min(100%,240px); }
+.stepBody[data-step="3"] .chapterBox { width:min(100%,760px); align-self:flex-start; }
+.stepBody[data-step="3"] .structureLesson { width:100%; }
+.stepBody[data-step="3"] .chapterLine { grid-template-columns:minmax(0,360px) max-content max-content; justify-content:start; }
+.stepBody[data-step="3"] .lessonLine { grid-template-columns:minmax(0,360px) max-content; justify-content:start; }
+.main .stepBody[data-step="3"] .chapterLine button,
+.main .stepBody[data-step="3"] .lessonLine button { width:auto; min-width:0; padding-inline:12px; }
+@container (max-width:520px) {
+ .stepBody[data-step="3"] .chapterLine { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .stepBody[data-step="3"] .chapterLine input { grid-column:1/-1; }
+ .stepBody[data-step="3"] .lessonLine { grid-template-columns:minmax(0,1fr) auto; }
+}
+
+/* Compact learning content selector — scoped to topic dialog only. */
+.dialog.compactContentDialog{width:min(640px,100%);gap:18px;padding:24px;scrollbar-width:thin;scrollbar-color:#aab5bf var(--bg)}
+.contentPicker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0}
+.contentPicker>label:nth-child(3),.contentResults{grid-column:1/-1}
+.compactContentDialog .trigger,.compactContentDialog input{min-height:44px;padding:10px 14px}
+.compactContentDialog .menu{display:flex;flex-direction:column;gap:0;max-height:210px;padding:4px;scrollbar-width:thin;scrollbar-color:#aab5bf var(--bg)}
+.compactContentDialog .menu button{flex-shrink:0;min-height:36px;padding:6px 10px;border-radius:4px}
+.compactContentDialog .menu button:hover,.compactContentDialog .menu button[aria-pressed=true]{color:var(--green);box-shadow:none;background:#d3dfd1}
+.contentResults{max-height:180px;overflow:auto;overscroll-behavior:contain;box-shadow:var(--inset);border-radius:8px;padding:8px;scrollbar-width:thin}
+.compactContentDialog .contentResults button{width:100%;justify-content:space-between;text-align:left;box-shadow:none;font-weight:400;min-height:36px;padding:6px 10px;flex-wrap:wrap}
+.contentResults small{font-size:12px;color:#526071}
+.compactContentDialog .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.compactContentDialog .contentClose{width:32px;height:32px;min-height:32px;padding:0;display:grid;place-items:center;flex:none}
+.compactContentDialog .footer{margin-top:0;padding:8px 0 0;gap:16px}
+.compactContentDialog .footer button{min-height:44px;min-width:110px;font-size:16px;padding:8px 16px}
+@media(max-width:540px){.dialog.compactContentDialog{padding:16px}.contentPicker,.compactContentDialog .grid{grid-template-columns:1fr}}
+
+/* Step 4 topic metadata: paired fields, independent of content popup. */
+.stepBody[data-step="3"] .structureTopic{grid-template-columns:minmax(0,1fr) 38px 38px;gap:12px;padding:12px;border-radius:8px;box-shadow:var(--small);min-width:0;align-items:center}
+.main .structureTopic .typeLabel{grid-column:auto;justify-self:start;max-width:100%}
+.topicFields{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-width:0;align-items:start}
+.topicFields .topicDescription{grid-column:1/-1}
+.main .topicFields label{font-size:14px;font-weight:400;gap:6px}
+.main .topicFields input,.main .topicFields .trigger{min-height:44px;padding:10px 14px;font-size:14px}
+.main .topicFields textarea{min-height:72px;padding:10px 14px;font-size:14px}
+.main .topicFields .trigger{height:auto;white-space:normal;overflow-wrap:anywhere}
+
+/* Step 4: nested module grouping */
+.moduleBox{display:flex;flex-direction:column;gap:16px;min-width:0;padding:16px;border-radius:8px;box-shadow:var(--small)}
+.moduleActions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.main .moduleActions button{min-height:40px;padding:8px 12px;font-weight:400;box-shadow:var(--small)}.main .moduleBox>label input{min-height:44px;padding:10px 14px}.moduleBox .chapterBox{padding:14px;min-width:0}.moduleBox .structureLesson{padding:12px;min-width:0}
+
+/* Compact content dialog only */
+.dialog.compactContentDialog{width:min(600px,100%);gap:20px;padding:24px;max-height:90dvh}.compactContentDialog .contentPicker{gap:16px}.contentInput{display:flex;flex-direction:column;gap:8px;min-width:0}.contentInput small{font-size:13px;color:#526071;overflow-wrap:anywhere}.dialog .contentFile{height:auto;min-height:56px;padding:8px 12px;font-size:14px}.contentFile::file-selector-button{border:0;border-radius:8px;background:var(--bg);box-shadow:var(--small);padding:8px 14px;margin:3px 12px 3px 3px;color:#374151;font:600 14px/24px 'Segoe UI',Inter,Arial,sans-serif;cursor:pointer}.contentFile::file-selector-button:hover{color:var(--green);box-shadow:var(--inset)}.compactContentDialog .footer{padding-top:8px}.compactContentDialog .contentPicker .menu{max-height:160px}.compactContentDialog:has(.menu){min-height:min(380px,85dvh)}@media(max-width:540px){.dialog.compactContentDialog{padding:16px}.compactContentDialog .contentPicker{grid-template-columns:1fr}}
+
+/* Inline topic authoring, scoped to Structure. */
+.inlineTopic{display:flex;flex-direction:column;gap:16px;padding:16px;border-radius:8px;box-shadow:var(--small);min-width:0}.inlineTopic .topicFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:100%;grid-column:auto}.inlineTopic .topicFields>label:first-child,.inlineTopic .topicDescription,.inlineTopic .inlineDuration{grid-column:1/-1}.inlineTopic .inlineDuration input{max-width:160px}.inlineContent{display:flex;flex-direction:column;gap:16px;border-top:1px solid #C4C4C4;padding-top:16px;min-width:0}.inlineContent .contentPicker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.main .inlineContent .trigger{min-height:44px;padding:10px 14px}.main .inlineContent .contentFile{height:auto;min-height:48px;padding:8px 12px;font-size:14px}.inlineContent .contentFile::file-selector-button{background:var(--bg);color:#374151;border:0;border-radius:6px;box-shadow:var(--small);padding:8px 12px;margin:2px 12px 2px 2px;cursor:pointer;font:inherit}.inlineContent .contentFile::file-selector-button:hover{color:var(--green)}.inlineContent>button{align-self:flex-start}.main .topicToolbar .addInlineTopic{width:auto;height:auto;min-height:40px;padding:8px 16px;display:inline-flex;color:var(--blue)}.inlineContent small{color:#526071;overflow-wrap:anywhere}@container(max-width:480px){.inlineTopic .topicFields,.inlineContent .contentPicker{grid-template-columns:1fr}}
+
+/* Add Topic: override the former square icon-button dimensions. */
+.main .stepBody[data-step="3"] .topicToolbar button.addInlineTopic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: max-content;
+  height: 40px;
+  min-height: 40px;
+  padding: 8px 16px;
+  gap: 8px;
+  white-space: nowrap;
+  line-height: 24px;
+  font-weight: 400;
+  color: #2F3547;
+  box-shadow: var(--small);
+}
+.main .stepBody[data-step="3"] .topicToolbar button.addInlineTopic:hover {
+  color: var(--green);
+  box-shadow: var(--inset);
+}
+
+/* Saved learning document — Structure only */
+.savedDocument{display:flex;flex-direction:column;gap:16px;padding:16px;border-radius:8px;box-shadow:var(--inset);min-width:0}.documentIdentity{display:flex;align-items:center;gap:12px;min-width:0}.documentIdentity>svg{flex:none;color:#B42318;width:28px;height:28px}.documentIdentity>div{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}.documentIdentity small{color:var(--green);font-size:13px}.documentActions{display:flex;flex-wrap:wrap;gap:12px}.main .documentActions button{width:auto;min-height:40px;padding:8px 12px;white-space:nowrap;box-shadow:var(--small);font-size:14px}.documentFrame{width:100%;height:65dvh;border:0;border-radius:8px;background:white}.documentDownload{align-self:flex-start;padding:10px 16px;border-radius:8px;box-shadow:var(--raised);color:var(--green);text-decoration:none;font-weight:600}
+
+/* Uploaded PDF actions — scoped to learning content */
+.pdfUpload{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}.pdfUpload .savedDocument{width:100%;min-width:0}.pdfUpload .documentIdentity>div{min-width:0;overflow-wrap:anywhere}.pdfUpload .documentActions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.main .pdfChoose{position:relative;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;width:max-content;max-width:100%;min-height:40px;padding:8px 16px;border-radius:8px;background:var(--bg,#DFE6E9);box-shadow:var(--raised,-4px -4px 4px #fff,4px 4px 4px #c4c4c4);cursor:pointer;font-size:14px;font-weight:600;color:#2F3547;overflow:hidden}.main .pdfChoose:hover{color:#2A7308}.main .pdfChoose:focus-within{outline:2px solid #2A7308;outline-offset:2px}.main .pdfChoose input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.pdfUpload .documentActions button:hover{color:#2A7308}.pdfUpload .documentActions button{white-space:nowrap}.documentFrame{width:100%;height:min(65vh,720px);border:0;border-radius:8px}
+
+/* Shared uploaded learning file card and review — all file formats. */
+.main .pdfChoose{flex-shrink:0;min-height:44px;line-height:24px;margin:0;align-self:flex-start}.main .pdfChoose input{min-height:0;height:100%;padding:0;margin:0}.pdfUpload>span{font-weight:600}.uploadPreview{display:flex;flex-direction:column;gap:16px;min-width:0}.uploadPreview img,.uploadPreview video{display:block;max-width:100%;max-height:65dvh;object-fit:contain;align-self:center;border-radius:8px}.uploadPreview audio{width:100%}.uploadPreview pre{max-height:60dvh;overflow:auto;padding:16px;box-shadow:var(--inset);border-radius:8px}.main .documentActions button:disabled{opacity:.5;cursor:not-allowed}.pdfUpload .documentIdentity small{color:#526071}.pdfUpload .documentActions button{max-width:100%}
+
+/* Learning content actions */
+.inlineContent .documentActions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.inlineContent .documentActions button{width:auto;white-space:nowrap}.inlineContent .pdfUpload small{display:block;overflow-wrap:anywhere}.inlineContent .pdfChoose{width:max-content;max-width:100%}
+
+/* Assessment & Outcomes only */
+.stepBody[data-step='4']{padding:16px;gap:16px}.assessmentStep{display:flex;flex-direction:column;gap:18px;min-width:0}.assessmentStep h3{font-size:18px;font-weight:600;margin:0}.assessmentGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}.main .assessmentStep label{font-weight:400}.main .assessmentStep input,.main .assessmentStep .trigger{min-height:44px;padding:8px 14px}.assessmentPassing{display:flex;align-items:center;gap:8px}.assessmentInherited{min-height:44px;padding:10px 14px;box-shadow:var(--inset);border-radius:8px}.weightGood,.weightBad{padding:12px 16px;border:1px solid var(--green);border-radius:4px;color:var(--green);font-weight:600}.weightBad{color:#B42318;border-color:#B42318}.componentGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.outcomeCard{box-shadow:var(--raised);border-radius:6px;min-width:0}.outcomeCard summary{display:flex;align-items:center;gap:16px;padding:12px 16px;cursor:pointer;list-style:none}.outcomeCard summary::-webkit-details-marker{display:none}.outcomeArrow{width:8px;height:8px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg)}.outcomeCard[open] .outcomeArrow{transform:rotate(225deg)}.outcomeCard summary small,.main .outcomeDelete{margin-left:auto}.main .outcomeDelete{color:#B42318;box-shadow:none;padding:4px;min-height:32px}.outcomeCard .summaryEditor{border-radius:0 0 6px 6px}.outcomeText{padding:16px;white-space:pre-wrap}.outcomeAdd{display:flex;justify-content:center}.main .outcomeAdd button{border-radius:32px}.mappingScroll{overflow-x:auto;padding:12px;box-shadow:var(--inset);border-radius:8px}.mappingTable{border-collapse:collapse;width:100%;min-width:400px}.mappingTable th,.mappingTable td{padding:10px;border:1px solid #C4C4C4;text-align:center}.mappingTable thead th{color:var(--blue);background:#2D4CC809}.mappingTable td{min-width:90px}.mappingTable .menu{position:static}.main .mappingTable .trigger{min-height:34px;padding:4px 8px}.mappingTable .menu button{min-height:30px}.stepBody[data-step='4'] .footer{padding-top:16px}@container(max-width:850px){.componentGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@container(max-width:500px){.assessmentGrid{grid-template-columns:1fr}}
+
+/* Step 5 only — academic configuration and outcome editor */
+.academicConfig{display:grid;gap:16px;padding:16px;border-radius:8px;box-shadow:var(--small)}.academicConfig small{color:#526071}.assessmentStep .outcomeEditable{min-height:100px;padding:12px;outline:none;overflow-wrap:anywhere;white-space:pre-wrap}.assessmentStep .outcomeEditable:focus-visible{outline:2px solid var(--blue)}.assessmentStep .summaryTools{align-items:center}.main .assessmentStep .summaryTools select,.main .assessmentStep .mappingTable select{min-height:34px;border:0;border-radius:4px;padding:4px 8px;background:var(--bg);color:#374151;box-shadow:var(--inset);font:inherit;max-width:100%}.main .assessmentStep .summaryTools label{flex-direction:row;align-items:center;gap:4px}.main .assessmentStep .summaryTools input[type=color]{width:30px;height:30px;min-height:30px;padding:3px;cursor:pointer}.assessmentStep .mappingTable select{width:100%}.assessmentStep .outcomeCard summary{box-shadow:var(--small)}
+
+/* Step 5: existing outcome selection only */
+.existingOutcomePicker{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}.existingOutcomePicker>button{min-height:44px}.existingOutcomePicker .trigger{min-height:44px}@container(max-width:650px){.existingOutcomePicker{grid-template-columns:1fr}}
+
+/* Step 5 only: mapping table empty state. */
+.stepBody[data-step="4"] .mappingEmpty{padding:12px 16px;font-size:14px;color:#526071;}
+
+/* Step 5 only — compact assessment workspace */
+.stepBody[data-step="4"]{gap:12px;min-height:0;container-type:inline-size}
+.stepBody[data-step="4"] .assessmentStep{gap:12px}
+.stepBody[data-step="4"] .academicConfig{padding:12px;gap:10px}
+.stepBody[data-step="4"] .assessmentGrid{gap:12px 16px}
+.stepBody[data-step="4"] .assessmentStep label{font-size:14px;gap:5px}
+.stepBody[data-step="4"] .assessmentStep input,.stepBody[data-step="4"] .assessmentStep .trigger{min-height:44px;padding:8px 12px;font-size:14px}
+.stepBody[data-step="4"] .assessmentInherited{font-size:14px;overflow-wrap:anywhere}
+.outcomeCounts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.outcomeCounts>div{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 6px;border-radius:10px;box-shadow:var(--small);font-size:14px}
+.outcomeCounts strong{font-size:20px;color:var(--blue)}
+.assessmentTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:5px;position:sticky;top:0;background:var(--bg);z-index:22}
+.main .assessmentTabs button{min-height:44px;padding:6px 8px;font-size:13px;line-height:18px;border-radius:8px;box-shadow:var(--small)}
+.main .assessmentTabs button[aria-pressed=true]{box-shadow:var(--inset);color:var(--blue)}
+.assessmentContent{min-width:0;max-height: min(440px,55dvh);overflow:auto;overscroll-behavior:contain;padding:8px;scrollbar-width:thin;scrollbar-color:#aeb8bd var(--bg)}
+.assessmentPane{display:flex;flex-direction:column;gap:12px;min-width:0}
+.assessmentPane .outcomeText{padding:8px 12px;font-size:14px;overflow-wrap:anywhere}
+.compactCoRow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px}
+.compactCoRow>p{grid-column:2/-1}
+.mappingHeading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.main .mappingHeading button{font-size:14px;min-height:36px;padding:6px 12px}
+.stepBody[data-step="4"] .mappingScroll{overflow:auto;max-height:320px;padding:6px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#aeb8bd var(--bg)}
+.stepBody[data-step="4"] .mappingTable{border-collapse:separate;border-spacing:0;width:100%;min-width:max-content}
+.stepBody[data-step="4"] .mappingTable th,.stepBody[data-step="4"] .mappingTable td{padding:6px;min-width:65px;font-size:13px;border-width:0 1px 1px 0}
+.stepBody[data-step="4"] .mappingTable thead th{position:sticky;top:0;background:#D4DDE0;z-index:2}
+.stepBody[data-step="4"] .mappingTable tr>th:first-child{position:sticky;left:0;background:var(--bg);z-index:1;min-width:76px}
+.stepBody[data-step="4"] .mappingTable thead tr>th:first-child{z-index:3;background:#D4DDE0}
+.main .stepBody[data-step="4"] .mappingTable select{appearance:none;width:100%;min-width:52px;height:34px;padding:4px 22px 4px 9px;border-radius:8px;font-size:14px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23526071' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 7px center;box-shadow:var(--inset);cursor:pointer}
+.stepBody[data-step="4"] .footer{position:sticky;bottom:0;background:var(--bg);z-index:23;padding:10px 0;gap:12px}
+.main .stepBody[data-step="4"] .footer button,.stepBody[data-step="4"] .footer a{min-height:44px;min-width:100px;font-size:15px;padding:8px 16px}
+@container(max-width:650px){.assessmentTabs{grid-template-columns:repeat(2,minmax(0,1fr))}.outcomeCounts>div{flex-direction:column;gap:2px}.stepBody[data-step="4"] .assessmentContent{max-height:50dvh}}
+
+/* Step 5 only: one vertical scroll owner, unclipped mapping controls. */
+.stepBody[data-step="4"] .assessmentContent{max-height:none;overflow:visible;padding:8px 4px;scrollbar-width:auto}
+.stepBody[data-step="4"] .assessmentTabs{position:static}
+.stepBody[data-step="4"] .assessmentPane{gap:14px}
+.stepBody[data-step="4"] .mappingLegend{display:block;line-height:22px;font-size:13px;white-space:normal;overflow-wrap:anywhere;flex-shrink:0;padding:2px 0;color:#526071}
+.stepBody[data-step="4"] .mappingScroll{max-height:none;overflow-x:auto;overflow-y:hidden;padding:0 0 8px;box-shadow:var(--inset);isolation:isolate;scrollbar-width:thin;scrollbar-color:#aeb8bd var(--bg)}
+.stepBody[data-step="4"] .mappingTable{min-width:max-content;border-collapse:separate;border-spacing:0}
+.stepBody[data-step="4"] .mappingTable th,.stepBody[data-step="4"] .mappingTable td{height:46px;padding:6px 8px;min-width:65px;vertical-align:middle;white-space:nowrap}
+.stepBody[data-step="4"] .mappingTable thead th{position:static;background:#D4DDE0}
+.stepBody[data-step="4"] .mappingTable tr>th:first-child{position:sticky;left:0;z-index:3;min-width:88px;background:#DFE6E9;box-shadow:2px 0 3px #b7c1c6}
+.stepBody[data-step="4"] .mappingTable thead tr>th:first-child{z-index:4;background:#D4DDE0}
+.main .stepBody[data-step="4"] .mappingLevel{width:100%;min-width:49px;height:34px;min-height:34px;padding:4px 8px;gap:8px;justify-content:space-between;box-shadow:var(--inset);border-radius:8px;font-size:14px;font-weight:400;line-height:20px}
+.mappingLevel .chevron{width:7px;height:7px;border-width:1.5px;margin-right:2px}
+.mappingLevelMenu{position:fixed;z-index:10000;box-sizing:border-box;background:#DFE6E9;border-radius:8px;padding:4px;box-shadow:-4px -4px 4px #fff,4px 4px 8px #aeb8bd;display:grid;gap:2px;font:14px/20px 'Segoe UI',Inter,Arial,sans-serif;color:#2F3547}
+.mappingLevelMenu button{box-sizing:border-box;width:100%;height:32px;border:0;border-radius:5px;background:transparent;color:inherit;text-align:left;padding:4px 10px;font:inherit;cursor:pointer}
+.mappingLevelMenu button:hover,.mappingLevelMenu button[aria-pressed=true]{box-shadow:inset -2px -2px 3px #fff,inset 2px 2px 3px #c4c4c4;color:#2D4CC8}
+.mappingLevelMenu button:focus-visible{outline:2px solid #2D4CC8;outline-offset:-2px}
+.stepBody[data-step="4"] .footer{position:static;margin-top:0;padding:12px 0 4px;flex-shrink:0}
+
+/* Step 6 only: grouped master-course settings. */
+.stepBody[data-step="5"] .ownershipSection{display:flex;flex-direction:column;gap:16px;min-width:0;padding:16px;border-radius:8px;box-shadow:var(--small)}
+.stepBody[data-step="5"] .ownershipSection .grid{gap:20px 24px}
+
+/* Step 6 only: match metadata field dimensions and neumorphic calendar. */
+.stepBody[data-step="5"]{padding:16px;gap:24px;container-type:inline-size}
+.stepBody[data-step="5"] .ownershipSection .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px;align-items:start}
+.main .stepBody[data-step="5"] .ownershipSection label,.releaseField{font-weight:400;display:flex;flex-direction:column;gap:6px;min-width:0;font-size:16px}
+.main .stepBody[data-step="5"] .ownershipSection input,.main .stepBody[data-step="5"] .ownershipSection .trigger{width:100%;min-height:44px;height:auto;padding:10px 14px;font-size:16px;line-height:24px}
+.main .stepBody[data-step="5"] .ownershipSection label:has(textarea){grid-column:1/-1}
+.main .stepBody[data-step="5"] .ownershipSection textarea{min-height:80px;padding:10px 14px;font-size:16px}
+.releaseCalendar{position:relative;min-width:0}
+.releasePopup{position:absolute;top:calc(100% + 8px);right:0;width:min(300px,100%);z-index:30;background:var(--bg);box-shadow:var(--raised);border-radius:12px;padding:12px;display:grid;gap:12px}
+.releaseHeader{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}
+.releaseDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:12px}
+.main .releasePopup button{min-height:32px;padding:4px;font-size:13px;line-height:20px;box-shadow:var(--small);border-radius:6px}
+.main .releaseDays button[aria-pressed=true]{background:var(--blue);color:white;box-shadow:var(--inset)}
+.main .releaseHeader button{padding:4px 10px}
+@container(max-width:650px){.stepBody[data-step="5"] .ownershipSection .grid{grid-template-columns:1fr;gap:16px}}
+
+/* Step 6: expand the policy field and its containing card with content. */
+.main .stepBody[data-step="5"] .policyField{grid-column:1/-1;min-width:0}
+.main .stepBody[data-step="5"] .policyField textarea{width:100%;min-height:96px;max-height:none;overflow-y:hidden;resize:none;box-sizing:border-box;line-height:24px}
+@supports(field-sizing:content){.main .stepBody[data-step="5"] .policyField textarea{field-sizing:content;height:auto!important}}
+
+/* Step 7 only — read-only course review */
+.stepBody[data-step="6"]{padding:16px;gap:16px;min-width:0}.reviewIntro{font-size:14px}.reviewHero,.reviewCard{border-radius:8px;box-shadow:var(--small);padding:16px;min-width:0}.reviewHero,.reviewHeader{display:flex;align-items:center;gap:12px;justify-content:space-between}.reviewHero>div,.reviewHeading{flex:1;min-width:0;overflow-wrap:anywhere}.reviewDraft{color:#95600e;font-size:14px}.reviewIcon{color:var(--blue);flex:none}.reviewHeading h3,.reviewContent h3{font-size:16px;margin:0 0 4px}.reviewHeading small{font-size:13px}.main .reviewHeader button{min-height:36px;padding:6px 14px;font-size:14px;color:var(--blue);box-shadow:var(--small)}.reviewCard details{margin-top:12px;border-top:1px solid #b6bdc1;padding-top:10px}.reviewCard summary{cursor:pointer;color:var(--blue);font-size:14px}.reviewContent{display:grid;gap:12px;padding-top:12px;min-width:0}.reviewDetails{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0}.reviewDetails div{min-width:0}.reviewDetails dt{font-size:13px;color:#526071}.reviewDetails dd{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}.reviewImages{display:flex;gap:12px;flex-wrap:wrap}.reviewImages img{width:min(100%,300px);height:auto;object-fit:contain;border-radius:8px}.reviewStructure{padding:12px;box-shadow:var(--inset);border-radius:8px;overflow-wrap:anywhere}.reviewStructure ul{margin:4px 0 8px;padding-left:24px}.reviewContent .mappingScroll{max-width:100%;min-width:0}.reviewContent p{overflow-wrap:anywhere}@container(max-width:650px){.reviewDetails{grid-template-columns:1fr}.reviewHeader{flex-wrap:wrap}}
+
+/* Syllabus inputs: scoped to course creation metadata and structure. */
+.syllabusSection{display:flex;flex-direction:column;gap:16px;min-width:0}
+.syllabusGrid,.unitSyllabusGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;min-width:0}
+.syllabusWide{grid-column:1/-1;min-width:0}
+.main .syllabusGrid label,.main .unitSyllabusGrid label{font-weight:400;gap:8px;min-width:0}
+.main .syllabusGrid textarea,.main .unitSyllabusGrid textarea{height:96px;min-height:96px;padding:12px 14px;resize:none;overflow-y:auto}
+.main .unitSyllabusGrid input{height:44px;min-height:44px;padding:10px 14px}
+@container(max-width:650px){.syllabusGrid,.unitSyllabusGrid{grid-template-columns:1fr}}
+
+
+/* Step 1 additions: retain original three-column grid, dimensions and green selection. */
+.templateCardTop{display:flex;width:100%;align-items:flex-start;justify-content:space-between;gap:8px}
+.templateTick{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--green);color:white;font-size:14px;flex:none}
+.creationTools{border-top:1px solid #C4C4C4;padding-top:16px;display:grid;gap:16px;min-width:0}
+.creationTools h3{margin:0;font-size:16px;line-height:24px;color:var(--blue);font-weight:600}
+.creationToolGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.main .creationToolGrid button,.creationToolGrid a{display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left;min-height:64px;padding:12px 16px;border:0;border-radius:8px;box-shadow:var(--small);color:#374151;text-decoration:none;font:400 14px/22px 'Segoe UI',Inter,Arial,sans-serif;min-width:0;overflow-wrap:anywhere}
+.creationToolGrid svg{flex:none}.creationToolGrid small{display:block;font-size:12px;line-height:18px;color:#526071}.main .creationToolGrid button[aria-pressed=true]{color:var(--green);box-shadow:var(--inset)}.creationToolGrid a:hover{color:var(--green)}
+@media(max-width:1200px){.creationToolGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(max-width:920px){.creationToolGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.creationToolGrid{grid-template-columns:1fr}}
+@container(max-width:400px){.creationToolGrid{grid-template-columns:1fr}}
+
+/* Step 5: Bloom taxonomy for Blank and Laboratory CO rows only. */
+.compactCoRow .bloomField{grid-column:2/-1;width:min(100%,320px);font-weight:400;gap:6px;margin-bottom:8px}
+.main .compactCoRow .bloomField .trigger{min-height:44px;padding:10px 14px;font-size:14px}
+@container(max-width:400px){.compactCoRow .bloomField{grid-column:1/-1}}
+
+/* Bloom dropdown: keep the options in normal flow so footer cannot cover them. */
+.stepBody[data-step="4"] .bloomField .menu {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  margin-top: 6px;
+  width: 100%;
+  max-height: 240px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  z-index: 24;
+}
+.main .stepBody[data-step="4"] .bloomField .menu button {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+/* Additional university templates only */
+.extendedPanel{min-width:0;gap:16px}.extendedGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px;align-items:start;min-width:0}.extendedGrid>div{min-width:0}.extendedWide{grid-column:1/-1}.main .extendedGrid label{font-weight:400;gap:8px}.main .extendedGrid input,.main .extendedGrid .trigger{min-height:44px;height:auto;padding:10px 14px}.main .extendedGrid textarea{min-height:96px;padding:12px 14px;overflow-wrap:anywhere}.main .extendedNotice{font-size:14px;line-height:22px;color:#526071;overflow-wrap:anywhere}.extendedGrid .menu{z-index:30}@container(max-width:920px){.extendedGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@container(max-width:650px){.extendedGrid{grid-template-columns:1fr}}
+
+/* Step 4 only: live template-aware structure tree. */
+.structureReference{display:flex;flex-direction:column;gap:16px;min-width:0}
+.structureTree{display:flex;flex-direction:column;gap:14px;min-width:0;padding:16px;border-radius:12px;box-shadow:var(--small);background:var(--bg)}
+.treeHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.treeHeading h3{margin:0;font-size:17px;color:var(--blue);line-height:24px}
+.treeHeading>span,.treeCommand small,.treeReuse small{font-size:12px;line-height:18px;color:#526071}
+.treeToolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.main .structureTree .treeToolbar button,.main .structureTree .treeCommand>button,.main .structureTree .treeReuse>button{min-height:34px;padding:6px 10px;font-size:13px;line-height:18px;font-weight:500;white-space:normal;box-shadow:var(--small);border-radius:7px;gap:5px;display:inline-flex;align-items:center}
+.main .structureTree .treeToolbar button[aria-pressed=true]{color:var(--blue);box-shadow:var(--inset)}
+.main .structureTree button:disabled{opacity:.45;cursor:not-allowed}
+.treeRoot{border-radius:8px;padding:4px 8px;background:rgba(45,76,200,.07)}
+.main .structureTree .treeRoot button{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;min-height:32px;text-align:left;box-shadow:none;background:transparent;color:var(--blue);padding:4px 2px;font-size:14px;white-space:normal;overflow-wrap:anywhere}
+.treeRoot svg,.treeRow svg{flex-shrink:0}
+.treeRoot[data-selected=true]{outline:1px solid var(--blue)}
+.treeScroll{max-height:clamp(200px,36vh,420px);overflow:auto;scrollbar-width:thin;scrollbar-color:#aab5bf var(--bg);padding:4px;min-width:0}
+.treeList{padding:0;margin:0;list-style:none;display:flex;flex-direction:column;gap:5px;min-width:0}
+.treeList .treeList{margin:5px 0 3px 10px;padding-left:7px;border-left:1px solid #b7c2ca}
+.treeList li{min-width:0}
+.treeRow{display:flex;align-items:center;gap:3px;min-width:0;min-height:42px;border:1px solid transparent;border-radius:7px;padding:3px;position:relative}
+.treeRow[data-selected=true]{background:rgba(45,76,200,.08);border-color:var(--blue)}
+.treeRow[data-drop=inside]{outline:2px dashed var(--blue);background:rgba(45,76,200,.12)}
+.treeRow[data-drop=before]::before,.treeRow[data-drop=after]::after{content:'';position:absolute;left:0;right:0;height:3px;background:var(--blue);border-radius:2px;z-index:1}
+.treeRow[data-drop=before]::before{top:-3px}.treeRow[data-drop=after]::after{bottom:-3px}
+.treeGrip{display:grid;place-items:center;width:18px;min-width:18px;height:29px;cursor:grab;color:#526071;touch-action:none}.treeGrip:active{cursor:grabbing}
+.main .structureTree .treeExpand{display:grid;place-items:center;width:18px;height:25px;min-height:25px;min-width:18px;padding:0;background:transparent;border:0;box-shadow:none;color:#526071;flex-shrink:0}
+.treeExpand span{display:grid;place-items:center;transition:transform .15s}.treeExpand span[data-open=true]{transform:rotate(90deg)}
+.treeSpacer{width:18px;flex:0 0 18px}
+.main .structureTree .treeSelect{display:flex;align-items:center;justify-content:flex-start;gap:6px;flex:1;min-width:0;min-height:34px;padding:3px 2px;border:0;background:transparent;box-shadow:none;white-space:normal;text-align:left;color:#2F3547}
+.treeSelect>span{min-width:0;display:flex;flex-direction:column;gap:1px;text-align:left;overflow-wrap:anywhere;line-height:17px}
+.treeSelect strong{font-size:13px;font-weight:500}
+.treeSelect small{font-size:11px;line-height:15px;color:#526071;font-weight:400}
+.treeSelect svg{color:var(--blue)}
+.main .structureTree .treeRow input[type=checkbox]{appearance:auto;accent-color:var(--blue);width:16px;height:16px;min-width:16px;min-height:16px;margin:0;padding:0;box-shadow:none;flex:none}
+.main .structureTree .treeEmpty{margin:4px 0 4px 26px;color:#526071;font-size:12px;line-height:18px}
+.treeCommand,.treeReuse{display:flex;flex-direction:column;gap:10px;min-width:0;padding-top:12px;border-top:1px solid #c1ccd2}
+.treeCommand>strong{overflow-wrap:anywhere;font-size:13px;color:#2F3547}
+.main .structureTree label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:400;min-width:0}
+.main .structureTree select{width:100%;height:38px;min-height:38px;border:none;border-radius:7px;padding:5px 24px 5px 9px;background:var(--bg);box-shadow:var(--inset);font:inherit;color:#2F3547;min-width:0;text-overflow:ellipsis}
+.main .structureTree .treeDanger{color:#B42318}
+.main .structureTree .treeDanger:hover:not(:disabled){color:#B42318;box-shadow:var(--inset)}
+.main .structureFeedback{font-size:13px;color:#2A7308;overflow-wrap:anywhere}
+.stepBody[data-step="3"] [id^="structure-node-"]{scroll-margin-top:24px;outline:none}
+.stepBody[data-step="3"] [id^="structure-node-"]:focus{outline:2px solid var(--blue);outline-offset:3px}
+@container(max-width:600px){.structureTree{padding:12px}.treeList .treeList{margin-left:6px;padding-left:4px}.treeScroll{max-height:300px}}
+
+/* Step 4: reference sits below step navigation, outside the main editor. */
+.structureSide{display:flex;flex-direction:column;gap:16px;min-width:0;align-self:start}
+.structureSide>.stepNav{box-shadow:var(--small);border-radius:8px}
+.structureSide .structureReference{position:static;max-height:none;overflow:visible;padding:0}
+.structureSide .structureTree{padding:11px;gap:9px;border-radius:8px}
+.structureSide .treeHeading h3{font-size:15px;line-height:20px}
+.structureSide .treeHeading>span{font-size:11px}
+.structureSide .treeToolbar{gap:5px}
+.main .structureSide .treeToolbar button,.main .structureSide .treeReuse>button,.main .structureSide .treeCommand>button{padding:4px 7px;font-size:12px;min-height:30px;line-height:16px}
+.structureSide .treeScroll{max-height:300px;padding:2px}
+.structureSide .treeList .treeList{margin-left:4px;padding-left:4px}
+.structureSide .treeRow{gap:1px;padding:2px;min-height:38px}
+.structureSide .treeGrip{width:14px;min-width:14px}
+.structureSide .treeGrip svg{width:14px}
+.main .structureSide .treeExpand{width:14px;min-width:14px}
+.structureSide .treeSpacer{width:14px;flex-basis:14px}
+.main .structureSide .treeSelect{gap:4px;padding:2px 0}
+.structureSide .treeSelect svg{width:14px;height:14px}
+.structureSide .treeSelect strong{font-size:12px;line-height:16px}
+.structureSide .treeSelect small{font-size:10px;line-height:13px}
+.structureSide .treeCommand,.structureSide .treeReuse{gap:7px;padding-top:8px}
+.main .structureSide .treeManage{width:100%;justify-content:space-between;min-height:32px;box-shadow:var(--small);font-size:12px;padding:5px 8px}
+.structureSide .treeManage svg{transition:transform .15s}
+.structureSide .treeManage[aria-expanded=true] svg{transform:rotate(90deg)}
+.stepBody[data-step="3"] [data-tree-selected=true]{outline:2px solid var(--blue);outline-offset:2px}
+.main .structureActions .jumpTree{display:none}
+@container(min-width:651px){.structureSide{position:sticky;top:12px;max-height:calc(100dvh - 130px);overflow-y:auto;scrollbar-width:thin;padding:3px;margin:-3px;overscroll-behavior:contain}.structureSide .treeScroll{max-height:240px}}
+@container(max-width:650px){.structureSide .treeScroll{max-height:260px}.main .structureActions .jumpTree{display:inline-flex}}
+
+/* Step 4: compact tree and reduced nested framing; existing fields retained. */
+.layout:has(>.structureSide){grid-template-columns:minmax(260px,300px) minmax(0,1fr)}
+.structureSide .treeRow{min-height:40px;padding:4px;gap:3px;box-shadow:var(--small);margin:2px 0}
+.structureSide .treeRow[data-selected=true]{box-shadow:var(--inset)}
+.structureSide .treeList .treeList{margin-left:8px;padding-left:6px}
+.structureSide .treeScroll{padding:5px;max-height:320px;overflow-x:hidden}
+.structureSide .treeGrip{flex:0 0 16px;order:3}
+.stepBody[data-step="3"] .moduleBox{padding:12px;gap:14px}
+.stepBody[data-step="3"] .chapterBox,.stepBody[data-step="3"] .structureLesson{width:100%;max-width:none;padding:8px 0;box-shadow:none;border:0;border-radius:0;border-top:1px solid #bdc7cd;gap:14px}
+.stepBody[data-step="3"] .inlineTopic{padding:12px;box-shadow:var(--small)}
+.stepBody[data-step="3"] .chapterLine,.stepBody[data-step="3"] .lessonLine,.stepBody[data-step="3"] .moduleActions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stepBody[data-step="3"] .chapterLine input,.stepBody[data-step="3"] .lessonLine input{flex:1 1 180px;min-width:0}
+.stepBody[data-step="3"] .chapterLine button,.stepBody[data-step="3"] .lessonLine button,.stepBody[data-step="3"] .moduleActions button{flex:0 0 auto;min-height:40px;padding:8px 12px;font-size:14px}
+.stepBody[data-step="3"] .unitSyllabusGrid textarea{width:100%;min-height:96px;overflow-wrap:anywhere}
+@container(max-width:850px){.layout:has(>.structureSide){grid-template-columns:1fr}.structureSide{position:static;max-height:none;overflow:visible}}
+
+/* Step 3/4 visual correction: one module surface, flat inner sections. */
+.main .stepBody[data-step="3"] .moduleBox{width:100%;min-width:0;max-width:100%;padding:16px;gap:16px;border:0;border-radius:10px;box-shadow:var(--small);background:var(--bg);overflow:visible}
+.main .stepBody[data-step="3"] :is(.chapterBox,.structureLesson,.inlineTopic){width:100%;max-width:100%;min-width:0;margin:0;padding:16px 0 0;gap:16px;border:0;border-top:1px solid #bfc9ce;border-radius:0;box-shadow:none;background:transparent;overflow:visible}
+.main .stepBody[data-step="3"] .inlineContent{margin:0;padding:16px 0 0;box-shadow:none;border-radius:0;min-width:0;gap:16px}
+.main .stepBody[data-step="3"] .topicToolbar{padding:4px 0 0;margin:0;gap:10px}
+.main .stepBody[data-step="3"] :is(.topicFields,.contentPicker,.unitSyllabusGrid){min-width:0;max-width:100%;gap:16px}
+.main .stepBody[data-step="3"] :is(.inlineContent,.chapterBox,.structureLesson) select{appearance:none;width:100%;min-width:0;min-height:44px;padding:10px 36px 10px 14px;border:0;border-radius:8px;box-shadow:var(--inset);background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23374151' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;font:inherit;font-weight:400;color:#374151}
+.main .stepBody[data-step="3"] .inlineContent .trigger{width:100%;min-height:44px;padding:10px 14px;box-shadow:var(--inset);border:0;border-radius:8px}
+.main .stepBody[data-step="3"] textarea{max-width:100%;overflow-y:auto;resize:vertical}
+/* Shared scrollbar appearance, limited to the visual and structure steps. */
+.main:has(.stepBody:is([data-step="2"],[data-step="3"])),
+.main:has(.stepBody:is([data-step="2"],[data-step="3"])) :is(.structureSide,.treeScroll,.menu,textarea,.contentResults){scrollbar-width:thin;scrollbar-color:#aeb8bd #DFE6E9}
+.main:has(.stepBody:is([data-step="2"],[data-step="3"]))::-webkit-scrollbar,
+.main:has(.stepBody:is([data-step="2"],[data-step="3"])) :is(.structureSide,.treeScroll,.menu,textarea,.contentResults)::-webkit-scrollbar{width:10px;height:10px}
+.main:has(.stepBody:is([data-step="2"],[data-step="3"]))::-webkit-scrollbar-track,
+.main:has(.stepBody:is([data-step="2"],[data-step="3"])) :is(.structureSide,.treeScroll,.menu,textarea,.contentResults)::-webkit-scrollbar-track{background:#DFE6E9;border-radius:12px;box-shadow:inset 2px 2px 3px #C4C4C4,inset -2px -2px 3px #fff}
+.main:has(.stepBody:is([data-step="2"],[data-step="3"]))::-webkit-scrollbar-thumb,
+.main:has(.stepBody:is([data-step="2"],[data-step="3"])) :is(.structureSide,.treeScroll,.menu,textarea,.contentResults)::-webkit-scrollbar-thumb{background:#aeb8bd;border:2px solid #DFE6E9;border-radius:12px;box-shadow:inset -1px -1px 2px #909da3,inset 1px 1px 2px #eef2f4}
+@supports selector(::-webkit-scrollbar){.main:has(.stepBody:is([data-step="2"],[data-step="3"])),.main:has(.stepBody:is([data-step="2"],[data-step="3"])) :is(.structureSide,.treeScroll,.menu,textarea,.contentResults){scrollbar-width:auto;scrollbar-color:auto}}
+@container(max-width:480px){.main .stepBody[data-step="3"] .moduleBox{padding:12px}.main .stepBody[data-step="3"] :is(.topicFields,.contentPicker){grid-template-columns:minmax(0,1fr)}}
+
+/* Step 4 only: compact hierarchy folders. */
+.main .stepBody[data-step="3"] .hierarchyFold{min-width:0;width:100%;}
+.main .stepBody[data-step="3"] .hierarchyFold>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:10px 12px;cursor:pointer;list-style:none;font-weight:600;overflow-wrap:anywhere;border-radius:8px;box-shadow:var(--small);}
+.main .stepBody[data-step="3"] .hierarchyFold>summary::-webkit-details-marker{display:none;}
+.main .stepBody[data-step="3"] .hierarchyFold>summary::before{content:"";width:8px;height:8px;flex:none;border-right:2px solid #2F3547;border-bottom:2px solid #2F3547;transform:rotate(-45deg);}
+.main .stepBody[data-step="3"] .hierarchyFold[open]>summary::before{transform:rotate(45deg);}
+.main .stepBody[data-step="3"] .hierarchyBody{display:grid;gap:14px;min-width:0;padding:12px 2px 4px;}
+.main .stepBody[data-step="3"] :is(.chapterBox,.structureLesson,.inlineTopic,.inlineContent){min-width:0;box-shadow:none;border:0;border-radius:8px;padding:8px 4px;}
+.main .stepBody[data-step="3"] .moduleBox{padding:12px;border-radius:12px;min-width:0;}
+.main .stepBody[data-step="3"] .folderPlus{width:36px;min-width:36px;min-height:36px;height:36px;padding:0;flex:0 0 36px;font-size:23px;line-height:1;box-shadow:var(--raised);border-radius:8px;}
+
+/* Step 4: reference-style accordion and aligned hierarchy actions. */
+.main .stepBody[data-step="3"] :is(.moduleBox,.chapterBox,.structureLesson,.inlineTopic,.inlineContent){padding:0;gap:0;box-shadow:none;border:0;background:transparent;min-width:0;overflow:visible}
+.main .stepBody[data-step="3"] .hierarchyFold{border:1px solid #b8c3c8;border-radius:5px;min-width:0;overflow:visible}
+.main .stepBody[data-step="3"] .hierarchyFold>summary{box-shadow:none;border-radius:4px;min-height:42px;padding:10px 12px;color:var(--blue);font-size:14px;line-height:20px;justify-content:space-between;gap:12px}
+.main .stepBody[data-step="3"] .hierarchyFold>summary::before{display:none}
+.main .stepBody[data-step="3"] .hierarchyFold>summary::after{content:"";width:8px;height:8px;flex:0 0 8px;border-right:1.6px solid #374151;border-bottom:1.6px solid #374151;transform:rotate(45deg);margin-right:3px}
+.main .stepBody[data-step="3"] .hierarchyFold[open]>summary::after{transform:rotate(225deg)}
+.main .stepBody[data-step="3"] .hierarchyFold[open]>summary{border-bottom:1px solid #c3ccd0}
+.main .stepBody[data-step="3"] .hierarchyBody{padding:12px;gap:12px;display:grid;grid-template-columns:minmax(0,1fr)}
+.main .stepBody[data-step="3"] .hierarchyFold[data-level="module"]>summary{font-size:16px;background:#d6dfe3}
+.main .stepBody[data-step="3"] .hierarchyFold[data-level="chapter"]>summary{background:#dbe3e6}
+.main .stepBody[data-step="3"] .hierarchyFold[data-level="lesson"]>summary{background:#e0e7ea}
+.main .stepBody[data-step="3"] .hierarchyFold[data-level="topic"]>summary{font-weight:500}
+.main .stepBody[data-step="3"] .hierarchyFold[data-level="content"]>summary{color:#374151;font-weight:500}
+.main .stepBody[data-step="3"] :is(.chapterLine,.lessonLine){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.main .stepBody[data-step="3"] .moduleActions{display:flex;justify-content:flex-end;gap:10px}
+.main .stepBody[data-step="3"] :is(.chapterLine,.lessonLine,.moduleActions) button{min-height:40px;padding:8px 12px;white-space:nowrap;font-size:14px;box-shadow:var(--small)}
+.hierarchyAddArea{display:grid;gap:8px;min-width:0;justify-items:start;padding:4px 0}
+.hierarchyAddMenu{position:relative;min-width:116px;max-width:100%}
+.main .stepBody[data-step="3"] .hierarchyAddTrigger{min-height:40px;padding:8px 14px;font-size:14px;box-shadow:var(--small);white-space:nowrap;gap:12px}
+.main .stepBody[data-step="3"] .hierarchyAddMenu .menu{right:auto;width:210px;max-width: min(210px, 65vw);z-index:30}
+.hierarchyActivity{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #bdc8cd;border-radius:5px;padding:6px 10px;font-size:14px}
+.hierarchyActivity small{color:#526071;font-size:12px}
+.main .stepBody[data-step="3"] .hierarchyActivity button{min-height:30px;width:30px;padding:0;box-shadow:var(--small)}
+@container(max-width:520px){.main .stepBody[data-step="3"] .hierarchyBody{padding:8px;gap:10px}.main .stepBody[data-step="3"] :is(.chapterLine,.lessonLine){grid-template-columns:minmax(0,1fr)}.main .stepBody[data-step="3"] :is(.chapterLine,.lessonLine) button{justify-self:end}}
+
+/* Step 4 — linked media, PowerPoint, Excel and podcast review only. */
+.dialog.formatReviewDialog{width:min(1120px,100%);min-width:0;gap:20px}
+.formatReview{display:flex;flex-direction:column;gap:16px;min-width:0;width:100%;color:#374151}
+.formatHeading{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
+.formatHeading strong{font-size:16px;color:var(--blue)}
+.formatHeading small,.formatNote{font-size:13px;color:#526071;line-height:20px;overflow-wrap:anywhere}
+.formatToolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;min-width:0}
+.formatToolbar>div{display:flex;gap:8px;flex-wrap:wrap}
+.dialog .formatToolbar button,.dialog .sheetTabs button{min-height:36px;padding:7px 12px;font-size:14px;line-height:20px;border-radius:8px}
+.dialog .formatToolbar button:disabled{opacity:.45;cursor:not-allowed;color:#526071}
+.dialog .slideSelect{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px;line-height:20px}
+.slideSelect select{min-height:38px;min-width:110px;border:0;border-radius:8px;color:#374151;background:var(--bg);box-shadow:var(--inset);padding:8px 12px;font:inherit;cursor:pointer}
+.sheetTabs{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:4px 4px 8px;min-width:0}
+.dialog .sheetTabs button{flex:0 0 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.dialog .sheetTabs button[aria-pressed=true]{color:var(--blue);box-shadow:var(--inset);font-weight:700}
+.sheetViewport{overflow:auto;max-width:100%;max-height:55dvh;min-width:0;border-radius:8px;background:#fff;box-shadow:var(--inset);border:1px solid #BFC8CD;scrollbar-width:thin;scrollbar-color:#AAB5BF #DFE6E9}
+.sheetTable{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font:14px/20px 'Segoe UI',Arial,sans-serif;color:#2F3547;text-align:left;background:#fff}
+.sheetTable th,.sheetTable td{border-right:1px solid #D2D9DD;border-bottom:1px solid #D2D9DD;padding:8px 12px;height:35px;min-width:116px;max-width:340px;vertical-align:top;overflow-wrap:anywhere}
+.sheetTable td{white-space:pre-wrap;background:#fff}
+.sheetTable thead th,.sheetTable tbody th{background:#D5DDE1;color:#374151;text-align:center;font-size:13px;font-weight:600;position:sticky;z-index:1}
+.sheetTable thead th{top:0}
+.sheetTable tbody th,.sheetTable thead th:first-child{left:0;min-width:52px;width:52px;max-width:52px}
+.sheetTable thead th:first-child{z-index:2}
+.slideViewport{width:100%;min-width:0;min-height:160px;display:flex;justify-content:center;align-items:center;background:#CBD4D9;box-shadow:var(--inset);border-radius:8px;overflow:auto;max-height:63dvh}
+.slideViewport>p{padding:24px}
+.slideSurface{position:relative;overflow:hidden;flex-shrink:0;box-shadow:0 3px 12px #56636E44}
+.slideCanvas{position:absolute;left:0;top:0;transform-origin:top left;overflow:hidden;text-align:left;color:#111;letter-spacing:normal;font-family:Arial,sans-serif;line-height:normal}
+.slideShape,.slideObject,.slideImage{position:absolute;overflow:hidden;box-sizing:border-box}
+.slideShape{display:flex;flex-direction:column;white-space:pre-wrap;overflow-wrap:break-word}
+.slideShape>div{flex-shrink:0}
+.uploadPreview .slideImage{max-width:none;max-height:none;object-fit:fill;border-radius:0;display:block}
+.slideObject{display:flex;align-items:center;justify-content:center;color:#526071;font-size:14px}
+.slideTable{border-collapse:collapse;width:100%;height:100%;table-layout:fixed;font:14px/1.2 Arial,sans-serif;color:#2F3547;background:#fff}
+.slideTable td{border:1px solid #BFC8CD;padding:5px;overflow-wrap:anywhere}
+.audioReview{padding:24px;display:flex;flex-direction:column;align-items:center;gap:16px;border-radius:12px;box-shadow:var(--inset);min-width:0;text-align:center}
+.audioReview .formatHeading{max-width:100%}
+.audioIcon{display:grid;place-items:center;width:68px;height:68px;background:var(--bg);color:var(--blue);border-radius:50%;box-shadow:var(--raised)}
+.audioReview audio{display:block;width:100%;max-width:680px;min-width:0;border-radius:28px}
+.linkAddress{overflow-wrap:anywhere}
+.linkVideo{display:block;width:100%;aspect-ratio:16/9;max-height:65dvh;border:0;border-radius:8px;background:#111}
+.linkMedia{display:block;width:100%;max-height:65dvh;object-fit:contain;align-self:center;border-radius:8px}
+.dialog .formatError{color:#B42318;font-size:14px;overflow-wrap:anywhere}
+@media(max-width:600px){
+  .dialog.formatReviewDialog{padding:16px;gap:16px}
+  .formatToolbar{justify-content:flex-start}
+  .formatToolbar>span{width:100%}
+  .formatToolbar>div{width:100%}
+  .slideViewport{max-height:58dvh}
+  .audioReview{padding:16px}
+  .sheetTable td,.sheetTable th{padding:6px 8px}
+}
+
+.slideViewport{align-items:flex-start}
+
+/* URL content — render in the review modal, keep fallback visually secondary. */
+.dialog.linkedReviewDialog{width:min(1120px,100%);gap:16px}
+.dialog.linkedReviewDialog .row{flex-wrap:wrap;gap:12px;justify-content:space-between}
+.linkedReview{display:flex;flex-direction:column;gap:12px;min-width:0;width:100%}
+.linkedReview .linkVideo{display:block;align-self:center;flex:0 0 auto;width:min(100%,112dvh);height:auto;max-height:none;aspect-ratio:16/9;border:0;border-radius:8px;background:#111}
+.linkedReview .linkWebsite{display:block;flex:0 0 auto;width:100%;height:65dvh;border:0;border-radius:8px;background:#fff}
+.linkedReview .documentFrame,.linkedReview .linkMedia{flex-shrink:0}
+.linkFallback{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;line-height:20px;color:#526071;font-size:12px;min-width:0}
+.linkFallback small{font-size:12px}
+.linkFallback a{color:#2D4CC8;font-size:12px;text-decoration:underline}
+@media(max-width:600px){.dialog.linkedReviewDialog{padding:16px}.linkedReview .linkVideo{width:100%}.linkedReview .linkWebsite{height:58dvh}.linkFallback{justify-content:flex-start}}
+
+/* Office review alignment: fixed modal header, fit the full slide, scroll only the worksheet. */
+.dialog.officeReviewDialog{
+  width:min(1120px,100%);
+  height:min(860px,calc(100dvh - 48px));
+  max-height:calc(100dvh - 48px);
+  min-height:0;
+  min-width:0;
+  box-sizing:border-box;
+  overflow:hidden;
+  padding:20px;
+  gap:12px;
+}
+.officeReviewDialog>.row{
+  flex:0 0 auto;
+  min-width:0;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.officeReviewDialog>.row h2{
+  flex:1;
+  min-width:0;
+  overflow-wrap:anywhere;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.officeReviewDialog>.row>button{
+  flex:0 0 auto;
+  min-height:36px;
+  padding:6px 14px;
+  font-size:14px;
+  line-height:24px;
+}
+.officeReviewDialog>p{
+  flex:0 0 auto;
+  max-height:40px;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+  font-size:13px;
+  line-height:20px;
+}
+.officeReviewDialog>.uploadPreview{
+  flex:1 1 0;
+  min-height:0;
+  min-width:0;
+  width:100%;
+  overflow:hidden;
+  gap:12px;
+}
+.officeReviewDialog .formatReview{
+  display:flex;
+  flex:1 1 0;
+  flex-direction:column;
+  width:100%;
+  min-height:0;
+  min-width:0;
+  overflow:hidden;
+  gap:10px;
+}
+.officeReviewDialog .formatHeading{
+  flex:0 0 auto;
+  gap:2px;
+}
+.officeReviewDialog .formatHeading strong{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:15px;
+  line-height:22px;
+}
+.officeReviewDialog .formatHeading small{
+  font-size:12px;
+  line-height:18px;
+}
+.officeReviewDialog .formatNote{
+  flex:0 0 auto;
+  font-size:11px;
+  line-height:16px;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.officeReviewDialog .uploadPreview>.documentDownload{
+  flex:0 0 auto;
+  align-self:flex-end;
+  padding:6px 12px;
+  font-size:13px;
+  line-height:20px;
+}
+.officeReviewDialog .uploadPreview>textarea{
+  flex:1 1 0;
+  min-height:64px;
+  resize:none;
+}
+.officeReviewDialog .uploadPreview>pre{
+  flex:1 1 0;
+  min-height:0;
+}
+/* PowerPoint: measure this entire space and preserve the original slide aspect ratio. */
+.officeReviewDialog .slideToolbar{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;
+  gap:10px;
+  flex:0 0 auto;
+  padding:2px 4px 4px;
+}
+.officeReviewDialog .slideToolbar>button:first-child{justify-self:start}
+.officeReviewDialog .slideToolbar>button:last-child{justify-self:end}
+.officeReviewDialog .slideToolbar>label{justify-self:center;min-width:0}
+.officeReviewDialog .slideSelect select{min-width:100px;min-height:34px}
+.officeReviewDialog .slideViewport{
+  flex:1 1 0;
+  width:100%;
+  height:auto;
+  min-height:0;
+  max-height:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  padding:8px;
+  box-sizing:border-box;
+  border-radius:8px;
+  background:#CBD4D9;
+}
+.officeReviewDialog .slideSurface{
+  flex:0 0 auto;
+  max-width:100%;
+  max-height:100%;
+  overflow:hidden;
+  box-shadow:0 2px 6px #56636E33;
+}
+.officeReviewDialog .slideCanvas{transform-origin:top left}
+/* Excel: single-line selectable worksheet tabs, compact pagers, and a fixed scrollable grid. */
+.officeReviewDialog .sheetTabs{
+  flex:0 0 auto;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:10px;
+  padding:5px 5px 8px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-width:thin;
+  scrollbar-color:#AAB5BF #DFE6E9;
+  overscroll-behavior-inline:contain;
+}
+.officeReviewDialog .sheetTabs>button{
+  flex:0 0 auto;
+  min-width:0;
+  max-width:none;
+  min-height:34px;
+  white-space:nowrap;
+  overflow-wrap:normal;
+  font-size:13px;
+  padding:6px 12px;
+}
+.officeReviewDialog .sheetToolbar{
+  flex:0 0 auto;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:center;
+  gap:10px;
+  font-size:13px;
+  line-height:20px;
+  padding:2px 3px 4px;
+}
+.officeReviewDialog .sheetToolbar>.sheetPageGroup{
+  width:auto;
+  min-width:0;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+}
+.officeReviewDialog .sheetPageGroup:last-child{justify-content:flex-end}
+.officeReviewDialog .sheetPageButtons{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.officeReviewDialog .sheetPageButtons button{min-height:32px;font-size:12px;padding:5px 8px}
+.officeReviewDialog .sheetViewport{
+  flex:1 1 0;
+  min-height:0;
+  width:100%;
+  max-height:none;
+  max-width:100%;
+  overflow:auto;
+  border-radius:8px;
+  background:#fff;
+  box-shadow:var(--inset);
+  scrollbar-width:thin;
+  scrollbar-color:#AAB5BF #DFE6E9;
+  overscroll-behavior:contain;
+}
+.officeReviewDialog .sheetTable{
+  table-layout:fixed;
+  border-collapse:separate;
+  border-spacing:0;
+  min-width:100%;
+  font-size:13px;
+  line-height:19px;
+}
+.officeReviewDialog .sheetTable th,.officeReviewDialog .sheetTable td{
+  box-sizing:border-box;
+  min-width:0;
+  max-width:none;
+  padding:8px 10px;
+  height:32px;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+.officeReviewDialog .sheetTable thead th{
+  top:0;
+  z-index:2;
+  vertical-align:middle;
+  white-space:nowrap;
+}
+.officeReviewDialog .sheetTable tbody th{
+  left:0;
+  z-index:1;
+  background:#D5DDE1;
+  white-space:nowrap;
+  vertical-align:top;
+}
+.officeReviewDialog .sheetTable thead th:first-child{
+  left:0;
+  top:0;
+  z-index:3;
+  min-width:0;
+  width:auto;
+  max-width:none;
+}
+@media(max-width:600px){
+  .dialog.officeReviewDialog{
+    height:calc(100dvh - 24px);
+    max-height:calc(100dvh - 24px);
+    padding:12px;
+    gap:8px;
+  }
+  .officeReviewDialog>.row h2{font-size:16px;line-height:22px}
+  .officeReviewDialog .formatReview{gap:8px}
+  .officeReviewDialog .slideToolbar{gap:6px}
+  .officeReviewDialog .slideToolbar>button{padding:5px 8px;font-size:12px;min-height:32px}
+  .officeReviewDialog .slideSelect{gap:4px}
+  .officeReviewDialog .slideSelect select{min-width:74px;font-size:12px;padding:6px 5px}
+  .officeReviewDialog .slideViewport{padding:4px}
+  .officeReviewDialog .sheetToolbar{grid-template-columns:minmax(0,1fr);gap:6px}
+  .officeReviewDialog .sheetPageGroup:last-child{justify-content:flex-start}
+  .officeReviewDialog .sheetTable th,.officeReviewDialog .sheetTable td{padding:6px 8px}
+}
+
+.scormStatus{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:8px;box-shadow:var(--inset);overflow-wrap:anywhere}.scormStatus strong{color:var(--green,#2A7308)}
+
+/* SCORM creator review only */
+.scormReviewPlayer{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;border-radius:8px;box-shadow:var(--inset)}
+.scormReviewPlayer iframe{display:block;width:100%;height:65vh;min-height:320px;border:0;border-radius:8px;background:white}
+.scormReviewPlayer select{min-height:44px;border:0;border-radius:8px;background:var(--bg);box-shadow:var(--inset);padding:8px 12px;color:inherit;font:inherit}
+
+/* Digital Textbook preview only: fixed header, compact controls, single document scroll. */
+.dialog.textbookDialog{width:min(1120px,100%);height:min(88dvh,900px);max-height:calc(100dvh - 48px);min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:12px;padding:20px;box-sizing:border-box}
+.textbookDialog>.row{flex:0 0 auto;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:12px}
+.textbookDialog>.row h2{min-width:0;overflow-wrap:anywhere}
+.textbookDialog>.row>button{flex:none}
+.textbookDialog>p{flex:none}
+.textbookReview{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;gap:12px;overflow:hidden}
+.textbookSource{display:flex;justify-content:flex-end;align-items:center;flex:none;font-size:14px}
+.textbookSource:empty{display:none}
+.textbookSource a{color:var(--blue,#2D4CC8)}
+.textbookToolbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px 24px;flex:none;padding:4px}
+.textbookPageGroup,.textbookZoomGroup{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:nowrap}
+.dialog .textbookPageField{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px;font-weight:400;white-space:nowrap}
+.dialog .textbookPageField input{width:76px;min-height:38px;height:38px;padding:6px 8px;text-align:center;font-size:14px}
+.dialog .textbookToolbar button{min-height:38px;padding:6px 12px;font-size:14px;box-shadow:var(--small)}
+.dialog .textbookToolbar button:disabled{opacity:.5;cursor:not-allowed}
+.textbookZoomGroup span{min-width:54px;text-align:center;font-variant-numeric:tabular-nums}
+.textbookChapters{max-width:100%;min-width:0;min-height:38px;border:0;border-radius:8px;background:var(--bg);box-shadow:var(--inset);color:inherit;padding:6px 12px;font:inherit}
+.textbookViewport{flex:1 1 0;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;background:#fff;border-radius:8px;scrollbar-width:thin;scrollbar-color:#9da9af #DFE6E9}
+.textbookViewport canvas{max-width:none}
+@media(max-width:700px){.dialog.textbookDialog{height:calc(100dvh - 24px);max-height:calc(100dvh - 24px);padding:12px;gap:8px}.textbookToolbar{gap:8px 16px}.textbookPageGroup,.textbookZoomGroup{gap:8px}.dialog .textbookToolbar button{padding:5px 8px}.dialog .textbookPageField input{width:60px}}
+
+/* LTI configuration preview only */
+.dialog.ltiDialog{width:min(680px,100%);max-height:calc(100dvh - 48px);gap:20px;overflow:auto;}
+.ltiReview{display:flex;flex-direction:column;gap:20px;min-width:0;padding:20px;border-radius:12px;box-shadow:var(--inset);}
+.ltiIdentity{display:flex;align-items:center;gap:16px;min-width:0;}
+.ltiIdentity>svg{flex:none;width:44px;height:44px;padding:10px;border-radius:8px;box-shadow:var(--raised);}
+.ltiIdentity>div{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere;}
+.ltiIdentity small{font-size:13px;color:#526071;}
+.ltiDetails{display:grid;grid-template-columns:minmax(110px,1fr) minmax(0,1.5fr);gap:12px 16px;margin:0;font-size:14px;line-height:22px;}
+.ltiDetails dt{font-weight:600;}.ltiDetails dd{margin:0;overflow-wrap:anywhere;}
+.dialog .ltiNotice{padding:12px;border:1px solid #a36a24;border-radius:6px;color:#805016;font-size:14px;line-height:22px;}
+.ltiActions{display:flex;align-items:center;justify-content:flex-end;gap:16px;flex-wrap:wrap;}
+.ltiActions a{color:var(--blue);font-size:14px;}.dialog .ltiActions button:disabled{opacity:.55;cursor:not-allowed;}
+@media(max-width:600px){.dialog.ltiDialog{max-height:calc(100dvh - 24px);}.ltiReview{padding:14px;}.ltiDetails{grid-template-columns:1fr;gap:6px;}.ltiDetails dd{margin-bottom:8px;}.ltiActions{justify-content:flex-start;}}
+
+/* Interactive HTML5 preview only — retain all other modal styles. */
+.dialog.html5Dialog{width:min(1120px,100%);max-height:calc(100dvh - 48px);min-width:0;gap:16px;box-sizing:border-box}
+.html5Dialog>.row{flex-wrap:nowrap;flex-shrink:0;align-items:center;justify-content:space-between}
+.html5Dialog>.row h2{min-width:0;overflow-wrap:anywhere}
+.html5Dialog>.row>button{flex:none}
+.html5Review{display:flex;flex-direction:column;gap:16px;width:100%;min-width:0}
+.html5Frame{display:block;width:100%;height:min(65dvh,720px);min-height:240px;border:0;border-radius:8px;background:#fff;box-shadow:var(--inset)}
+.html5Review>.documentDownload{align-self:flex-start}
+@media(max-width:700px){.dialog.html5Dialog{max-height:calc(100dvh - 24px);padding:16px;gap:12px}.html5Frame{height:58dvh;min-height:200px}}
+
+/* Interactive Video only — scoped authoring and playback controls. */
+.dialog.ivDialog{width:min(1160px,100%);max-height:calc(100dvh - 48px);min-width:0;padding:20px;gap:16px;box-sizing:border-box}
+.ivDialog>.row{flex-wrap:nowrap;align-items:center;justify-content:space-between}
+.ivDialog>.row h2{min-width:0;overflow-wrap:anywhere}
+.ivDialog>.row>button{flex:none}
+.ivReview,.ivAuthorMedia,.ivPlayer,.ivEditor,.ivList,.ivAnswers,.ivInteractionPanel{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ivTabs,.ivRow,.ivItemActions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.ivRow{justify-content:space-between}
+.dialog .ivTabs>button,.dialog .ivRow>button,.dialog .ivItemActions>button,.dialog .ivEditor button,.dialog .ivInteractionPanel button{min-height:38px;padding:7px 12px;font-size:14px;line-height:20px;box-shadow:var(--small)}
+.dialog .ivTabs>button[aria-pressed=true]{color:var(--blue);box-shadow:var(--inset)}
+.dialog .ivDialog button:disabled,.dialog.ivDialog button:disabled{opacity:.55;cursor:not-allowed}
+.ivAuthor{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start;min-width:0}
+.ivStage{position:relative;min-width:0;border-radius:10px;overflow:hidden;background:#101828;box-shadow:var(--inset)}
+.ivStage video{display:block;width:100%;height:auto;max-height:52dvh;object-fit:contain;background:#101828}
+.ivEditor,.ivList,.ivInteractionPanel{padding:16px;border-radius:10px;box-shadow:var(--inset);overflow-wrap:anywhere}
+.ivEditor h3,.ivInteractionPanel h3{font-size:16px;line-height:24px;margin:0;font-weight:700}
+.ivEditorGrid{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
+.dialog .ivEditor label{font-size:14px;line-height:20px;font-weight:600;gap:6px}
+.dialog .ivEditor input:not([type=radio]):not([type=range]),.dialog .ivEditor textarea,.dialog .ivEditor .trigger{min-height:42px;padding:8px 12px;font-size:14px;line-height:20px}
+.dialog .ivEditor textarea{min-height:72px;resize:vertical}
+.ivAnswerEdit{display:flex;align-items:center;gap:10px;min-width:0}
+.dialog .ivEditor .ivAnswerEdit>input[type=radio]{appearance:auto;flex:0 0 18px;width:18px;height:18px;min-height:18px;padding:0;margin:0;box-shadow:none;accent-color:var(--blue);cursor:pointer}
+.dialog .ivAnswerEdit>input[type=text]{flex:1;min-width:0}
+.ivAnswerEdit>span{flex:1;min-width:0}
+.dialog .ivAnswerEdit>button{width:32px;min-width:32px;min-height:32px;padding:0;font-size:18px;flex:none}
+.ivHotspotFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ivHotspotFields>small{grid-column:1/-1}
+.dialog .ivHotspotFields input[type=range]{appearance:auto;width:100%;height:26px;min-height:26px;padding:0;margin:0;box-shadow:none;accent-color:var(--blue)}
+.dialog .ivHotspotMarker,.ivHotspotMarker{position:absolute;transform:translate(-50%,-50%);z-index:2;display:grid;place-items:center;width:38px;height:38px;min-height:38px;padding:0;border:2px solid #fff;border-radius:50%;background:var(--blue,#2D4CC8);color:white;font-size:25px;font-weight:700;line-height:1;box-shadow:0 0 0 3px #2d4cc855}
+.ivAuthorMedia span.ivHotspotMarker{pointer-events:none}
+.dialog button.ivHotspotMarker:hover{color:white;outline:3px solid #b9c9ff;outline-offset:2px}
+.ivItem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px;border-radius:8px;box-shadow:var(--small);min-width:0}
+.ivItemTitle{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
+.ivItemTitle strong{font-size:13px;font-weight:600}
+.ivItemTitle small,.ivReview small{font-size:12px;color:#526071;line-height:18px}
+.dialog .ivTimeButton{font-size:12px;padding:6px;min-height:32px;box-shadow:var(--small);white-space:nowrap;color:var(--blue)}
+.dialog .ivItemActions>button{font-size:12px;min-height:32px;padding:6px 9px}
+.ivPlayer{width:100%}
+.ivPlayer .ivStage video{max-height:55dvh}
+.ivInteractionPanel{align-items:stretch}
+.dialog .ivInteractionPanel>.ivAnswers>.ivAnswerChoice{width:100%;justify-content:flex-start;text-align:left;white-space:normal;overflow-wrap:anywhere;min-height:42px;box-shadow:var(--small)}
+.ivAnswerDot{width:15px;height:15px;flex:0 0 15px;border-radius:50%;border:1px solid #7e8995}
+.dialog .ivAnswerChoice[aria-pressed=true]{color:var(--blue);box-shadow:var(--inset)}
+.ivAnswerChoice[aria-pressed=true]>.ivAnswerDot{border:4px solid var(--blue)}
+.dialog .ivInteractionPanel>button{align-self:flex-end}
+.ivHint{font-size:13px}
+.ivReview>.documentDownload{align-self:flex-start}
+.ivPlayer:fullscreen{background:#DFE6E9;padding:20px;overflow:auto;width:100%;box-sizing:border-box}
+.ivPlayer:fullscreen .ivStage video{max-height:54dvh}
+@media(max-width:850px){.ivAuthor{grid-template-columns:1fr}.dialog.ivDialog{padding:16px;gap:12px}.ivStage video,.ivPlayer .ivStage video{max-height:46dvh}}
+@media(max-width:500px){.ivEditorGrid,.ivHotspotFields{grid-template-columns:1fr}.ivItem{grid-template-columns:auto minmax(0,1fr)}.ivItemActions{grid-column:1/-1}.ivRow{align-items:flex-start}.ivEditor,.ivList,.ivInteractionPanel{padding:12px}.dialog.ivDialog{max-height:calc(100dvh - 24px)}}
+
+/* Simulation preview only — isolate experiment interaction and retain neumorphic controls. */
+.dialog.simulationDialog{width:min(1160px,100%);max-height:calc(100dvh - 48px);min-width:0;padding:20px;gap:16px;box-sizing:border-box}
+.simulationDialog>.row{flex-wrap:nowrap;align-items:center;justify-content:space-between;flex-shrink:0}
+.simulationDialog>.row h2{min-width:0;overflow-wrap:anywhere}
+.simulationDialog>.row>button{flex:none}
+.simulationReview{display:flex;flex-direction:column;gap:16px;width:100%;min-width:0}
+.simulationFrame{display:block;width:100%;height:min(68dvh,740px);min-height:280px;border:0;border-radius:8px;background:#DFE6E9;box-shadow:var(--inset)}
+.simulationActions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dialog .simulationActions>button{font-size:14px;min-height:38px;padding:7px 12px;box-shadow:var(--small)}
+@media(max-width:700px){.dialog.simulationDialog{max-height:calc(100dvh - 24px);padding:16px;gap:12px}.simulationFrame{height:62dvh;min-height:220px}}
+
+/* Immersive review only — the remaining Course Management dialogs are unchanged. */
+.dialog.immersiveDialog{width:min(1160px,100%);max-height:calc(100dvh - 48px);min-width:0;box-sizing:border-box;gap:14px;overflow:auto}
+.immersiveDialog>.row{flex-wrap:nowrap;flex:none;align-items:center;justify-content:space-between;gap:12px}
+.immersiveDialog>.row h2{min-width:0;overflow-wrap:anywhere}
+.immersiveDialog>.row>button{flex:none}
+.immersiveReview{display:flex;flex-direction:column;gap:12px;min-width:0;width:100%}
+.immersiveFrame,.immersiveModelHost{width:100%;height:min(63dvh,690px);min-height:260px;border:0;border-radius:9px;box-sizing:border-box;overflow:hidden;background:#edf1f4;box-shadow:var(--inset)}
+.immersiveModelHost[hidden]{display:none}
+.immersiveModel{display:block;width:100%;height:100%;background:linear-gradient(160deg,#f7f9fa,#cfd9de);--poster-color:transparent}
+.immersiveActions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:12px;padding:4px 0}
+.immersiveActions>a:first-child{margin-right:auto}
+.immersiveHint{color:#4f5e69;line-height:1.55;font-size:13px}
+.immersiveNative{border-radius:10px;padding:24px;min-height:160px;box-shadow:var(--inset);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px}
+.immersiveNative p{margin:0;line-height:1.6;overflow-wrap:anywhere}
+.immersiveQuickLook{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:10px 14px;background:var(--bg);color:var(--blue);box-shadow:var(--raised);font-weight:600;text-decoration:none}
+.immersiveQuickLook img{width:1px;height:1px;opacity:0;flex:none}
+.immersiveActions button:disabled{cursor:not-allowed;opacity:.55}
+@media(max-width:700px){.dialog.immersiveDialog{max-height:calc(100dvh - 24px);padding:12px;gap:10px}.immersiveFrame,.immersiveModelHost{height:55dvh;min-height:220px}.immersiveActions{justify-content:flex-start;gap:8px}.immersiveActions>a:first-child{margin-right:0}}
+
+/* Learning content chooser only — compact Moodle-style reference. */
+.formatPicker{display:flex;flex-direction:column;gap:8px;min-width:0;align-items:flex-start}
+.main .formatTrigger{min-height:44px;font-size:14px;font-weight:500;justify-content:flex-start;width:min(100%,320px)}
+.formatOverlay{position:fixed;inset:0;z-index:5000;background:#26323855;display:grid;place-items:center;padding:12px}
+.formatDialog{width:min(704px,100%);max-height:90dvh;overflow:hidden;display:flex;flex-direction:column;gap:12px;background:var(--bg);border-radius:10px;padding:16px;box-shadow:var(--raised);color:#374151;font:13px/20px 'Segoe UI',Inter,Arial,sans-serif;letter-spacing:0}
+.formatHeader{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #bfc8cc;padding-bottom:12px;gap:12px}
+.main .formatHeader h2{font-size:18px;line-height:24px;font-weight:600;margin:0}
+.main .formatHeader button{width:34px;height:34px;min-height:34px;padding:0;font-size:20px;font-weight:400;box-shadow:var(--small)}
+.formatSearch{position:relative;width:min(320px,100%);flex:none;color:#687782}
+.formatSearch svg{position:absolute;left:10px;top:10px;pointer-events:none}
+.main .formatSearch input{height:38px;min-height:38px;padding:8px 12px 8px 34px;font-size:13px;line-height:20px;border-radius:6px}
+.formatTabs{display:flex;flex-wrap:wrap;gap:4px 5px;border-bottom:1px solid #bfc8cc;padding-bottom:10px;flex:none}
+.main .formatTabs button{min-height:32px;padding:5px 9px;font-size:12px;line-height:18px;font-weight:400;box-shadow:none;border-radius:5px;white-space:nowrap}
+.main .formatTabs button[aria-pressed=true]{color:var(--blue);box-shadow:inset 2px 2px 4px #bec8ce,inset -2px -2px 4px #fff;font-weight:600}
+.formatCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,108px));gap:12px;align-content:start;overflow:auto;min-height:0;padding:5px 5px 9px;scrollbar-width:thin}
+.formatCard{display:flex;flex-direction:column;align-items:center;min-height:112px;border-radius:9px;box-shadow:-3px -3px 5px #fff,3px 3px 5px #bfc8cc;padding:8px 4px 5px;min-width:0}
+.main .formatChoice{display:flex;flex-direction:column;justify-content:flex-start;gap:6px;width:100%;flex:1;min-height:0;padding:2px;font-size:12px;line-height:16px;font-weight:500;box-shadow:none;text-align:center;overflow-wrap:anywhere}
+.formatIcon{width:34px;height:34px;border-radius:7px;background:#eee3bd;color:#a47a28;display:grid;place-items:center;flex:none}
+.formatIcon svg{width:18px;height:18px}
+.formatIcon[data-group='Create Content'],.formatIcon[data-group='External Tools']{background:#d6e1f5;color:#345da4}
+.formatIcon[data-group='Upload & Media'],.formatIcon[data-group='Live & UGC']{background:#d4e6db;color:#36764c}
+.formatIcon[data-group='Interactive'],.formatIcon[data-group='Immersive'],.formatIcon[data-group='AI & Adaptive']{background:#e4dcf2;color:#7653a0}
+.main .formatInfo{width:25px;height:25px;min-height:25px;padding:0;box-shadow:none;color:#687782;border-radius:50%}
+.formatCard[data-selected=true]{outline:1px solid var(--blue)}
+.main .formatHelp{font-size:12px;line-height:18px;padding:8px;box-shadow:var(--inset);border-radius:5px}
+.formatFooter{border-top:1px solid #bfc8cc;padding-top:10px;font-size:12px;color:#657481;flex:none}
+@media(max-width:480px){.formatDialog{padding:12px}.formatCards{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}}
+
+/* Content chooser alignment only. Also matches when nested in the existing dialog. */
+.formatDialog{width:min(760px,100%);padding:20px;gap:14px;box-shadow:-3px -3px 7px #f5f8fa,5px 5px 12px #aeb9bf;border:1px solid #edf1f3}
+.formatDialog .formatHeader{flex:none;padding-bottom:14px}
+.formatDialog .formatHeader button{display:grid;place-items:center;width:34px;height:34px;min-height:34px;padding:0;line-height:1;box-shadow:var(--small)}
+.formatDialog .formatSearch{width:min(320px,100%);height:40px}
+.formatDialog .formatSearch svg{left:12px;top:50%;transform:translateY(-50%);z-index:1}
+.formatDialog .formatSearch input,.formatDialog .formatSearch input:focus{width:100%;height:40px;min-height:40px;padding:8px 12px 8px 40px;line-height:24px;font-size:13px;border:0;outline:none;box-shadow:inset 3px 3px 5px #bec8cd,inset -3px -3px 5px #f7fafb}
+.formatDialog .formatTabs{gap:6px;padding-bottom:12px}
+.formatDialog .formatTabs button{min-height:32px;padding:5px 9px;font-size:12px;line-height:20px;font-weight:400;box-shadow:none;border:0}
+.formatDialog .formatTabs button[aria-pressed=true]{color:var(--blue);box-shadow:inset 2px 2px 4px #bec8ce,inset -2px -2px 4px #f7fafb;font-weight:600}
+.formatDialog .formatCards{grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:14px;padding:7px 8px 12px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#a8b4ba #DFE6E9;max-height:48dvh;scrollbar-gutter:stable}
+.formatDialog .formatCard{height:126px;min-height:126px;padding:10px 6px 6px;border-radius:9px;box-shadow:-3px -3px 5px #f5f8fa,3px 3px 6px #b9c4ca}
+.formatDialog .formatChoice{display:grid;grid-template-rows:36px 1fr;justify-items:center;align-items:center;gap:5px;width:100%;flex:1;min-height:0;padding:0 2px;font-size:12px;line-height:16px;font-weight:500;box-shadow:none;text-align:center;background:transparent}
+.formatDialog .formatChoice>span:last-child{display:flex;align-items:center;justify-content:center;min-height:32px;overflow-wrap:anywhere}
+.formatDialog .formatIcon{width:36px;height:36px;border-radius:8px;display:grid;place-items:center}
+.formatDialog .formatIcon svg{width:21px;height:21px;display:block}
+.formatDialog .formatInfo{display:grid;place-items:center;width:24px;height:24px;min-height:24px;padding:0;box-shadow:none;background:transparent;color:#657481;flex:none}
+.formatDialog .formatCards::-webkit-scrollbar{width:8px}
+.formatDialog .formatCards::-webkit-scrollbar-track{background:#DFE6E9;border-radius:8px;box-shadow:inset 2px 2px 3px #c2ccd1}
+.formatDialog .formatCards::-webkit-scrollbar-thumb{background:#a8b4ba;border:2px solid #DFE6E9;border-radius:8px}
+.formatDialog .formatCards::-webkit-scrollbar-button{display:none}
+@media(max-width:480px){.formatDialog{padding:12px;gap:10px}.formatDialog .formatCards{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}}
+
+/* Compact content chooser — scoped to this popup, including nested dialogs. */
+.shell .formatDialog{width:min(680px,100%);padding:16px;gap:10px;border:0;border-radius:10px;box-shadow:-3px -3px 6px #f4f7f8,4px 4px 9px #aeb9bf}
+.shell .formatDialog .formatHeader{padding-bottom:10px}
+.shell .formatDialog .formatSearch{display:flex;align-items:center;position:relative;width:min(280px,100%);height:34px;border-radius:6px;box-shadow:inset 2px 2px 4px #bcc7cd,inset -2px -2px 4px #f7fafb;padding:0 10px;gap:8px}
+.shell .formatDialog .formatSearch svg{position:static;transform:none;flex:0 0 16px;width:16px;height:16px}
+.shell .formatDialog .formatSearch input,.shell .formatDialog .formatSearch input:focus{flex:1;width:0;min-width:0;height:34px;min-height:34px;padding:0!important;margin:0;border:0;outline:none;box-shadow:none;background:transparent;font-size:12px;line-height:20px}
+.shell .formatDialog .formatTabs{gap:3px 5px;padding-bottom:8px}
+.shell .formatDialog .formatTabs button{min-height:28px;padding:4px 7px;font-size:12px;line-height:18px}
+.shell .formatDialog .formatCards{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:6px 6px 9px;max-height:340px;max-height:min(340px,48dvh)}
+.shell .formatDialog .formatCard{height:100px;min-height:100px;padding:6px 3px 3px;border-radius:7px;box-shadow:-2px -2px 4px #f5f8fa,2px 2px 4px #bcc7cd}
+.shell .formatDialog button.formatChoice{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:32px minmax(0,1fr);justify-content:stretch;justify-items:center;align-items:center;gap:3px;width:100%;min-width:0;min-height:0;flex:1;padding:0!important;margin:0;background:transparent;box-shadow:none;text-align:center;font-size:11px;line-height:13px;font-weight:500;letter-spacing:0}
+.shell .formatDialog .formatChoice>span:last-child{display:flex;width:100%;min-height:0;justify-content:center;align-items:center;text-align:center;overflow-wrap:anywhere}
+.shell .formatDialog .formatIcon{width:32px;height:32px;border-radius:6px;background:#4169a8;color:white;box-shadow:1px 2px 3px #b4bfc5;display:grid;place-items:center}
+.shell .formatDialog .formatIcon svg{width:21px;height:21px;stroke-width:1.8}
+.shell .formatDialog .formatIcon[data-group='Upload & Media']{background:#33876c}
+.shell .formatDialog .formatIcon[data-group='Learning Packages']{background:#b48428}
+.shell .formatDialog .formatIcon[data-group='External Tools']{background:#28858e}
+.shell .formatDialog .formatIcon[data-group='Interactive']{background:#7755aa}
+.shell .formatDialog .formatIcon[data-group='Immersive']{background:#426e9b}
+.shell .formatDialog .formatIcon[data-group='AI & Adaptive']{background:#8055a1}
+.shell .formatDialog .formatIcon[data-group='Live & UGC']{background:#bd6850}
+.shell .formatDialog .formatIcon[data-group='LMS Modules']{background:#487c64}
+.shell .formatDialog .formatIcon[data-format='PDF Document'],.shell .formatDialog .formatIcon[data-format='YouTube / Vimeo']{background:#bb484c}
+.shell .formatDialog .formatIcon[data-format='Word Document']{background:#3267b0}
+.shell .formatDialog .formatIcon[data-format='PowerPoint']{background:#bd6738}
+.shell .formatDialog .formatIcon[data-format='Excel Spreadsheet']{background:#28774c}
+.shell .formatDialog .formatIcon[data-format='H5P']{background:#176c9b}
+.shell .formatDialog button.formatInfo{width:20px;height:20px;min-height:20px;padding:0;margin:0;display:grid;place-items:center;box-shadow:none;background:transparent}
+.shell .formatDialog .formatInfo svg{width:13px;height:13px}
+.shell .formatDialog .formatFooter{padding-top:8px}
+@media(max-width:600px){.shell .formatDialog .formatCards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:390px){.shell .formatDialog .formatCards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Content chooser close button: geometrically centred cross. */
+.shell .formatDialog .formatHeader > button[aria-label="Close"] {
+  position:relative; display:block; flex:0 0 32px;
+  width:32px; height:32px; min-width:32px; min-height:32px;
+  align-self:center; padding:0; margin:0; gap:0;
+  font-size:0; line-height:0; letter-spacing:0;
+  border-radius:7px; box-shadow:var(--small);
+}
+.shell .formatDialog .formatHeader > button[aria-label="Close"]::before,
+.shell .formatDialog .formatHeader > button[aria-label="Close"]::after {
+  content:""; position:absolute; left:50%; top:50%;
+  width:12px; height:1.6px; border-radius:1px;
+  background:currentColor; pointer-events:none;
+}
+.shell .formatDialog .formatHeader > button[aria-label="Close"]::before {transform:translate(-50%,-50%) rotate(45deg)}
+.shell .formatDialog .formatHeader > button[aria-label="Close"]::after {transform:translate(-50%,-50%) rotate(-45deg)}
+
+/* Compact learning resource cards and configuration dialog — Structure only. */
+.compactLearning{min-width:0;display:grid;gap:12px}.resourceCard{display:flex;align-items:center;gap:12px;min-width:0;padding:12px;border-radius:8px;box-shadow:var(--raised);background:var(--bg)}.resourceIcon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:7px;background:#4169a8;color:white;box-shadow:var(--small)}.resourceIcon[data-group="Upload & Media"]{background:#33876c}.resourceIcon[data-group="Learning Packages"]{background:#b48428}.resourceIcon[data-group="External Tools"]{background:#28858e}.resourceIcon[data-group="Interactive"]{background:#7755aa}.resourceIcon[data-group="Immersive"]{background:#426e9b}.resourceIcon[data-group="AI & Adaptive"]{background:#8055a1}.resourceIcon[data-format="PDF Document"]{background:#bb484c}.resourceIcon[data-format="H5P"]{background:#176c9b}.resourceIdentity{flex:1;min-width:0;display:grid;gap:2px}.resourceIdentity strong{font-size:14px;line-height:20px;overflow-wrap:anywhere}.resourceIdentity small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:18px;color:#526071}.resourceActions{display:flex;align-items:center;gap:9px;flex-shrink:0}.main .resourceActions button,.main .resourceHeader>button{display:grid;place-items:center;width:32px;height:32px;min-height:32px;min-width:32px;padding:0;margin:0;box-shadow:var(--small);border-radius:6px;flex:none}.resourceActions button:last-child{color:#b42318}.main .resourceAdd{justify-self:start;min-height:36px;font-size:13px;padding:6px 12px;color:var(--green);box-shadow:var(--small)}
+.resourceOverlay{position:fixed;inset:0;z-index:4900;background:#26323855;display:grid;place-items:center;padding:16px}.resourceDialog{width:min(760px,100%);max-height:88dvh;display:flex;flex-direction:column;min-height:0;background:var(--bg);box-shadow:var(--raised);border-radius:10px;padding:20px;gap:16px}.resourceHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #c4c4c4;padding-bottom:12px;flex:none}.resourceHeader small,.resourceFooter small{font-size:12px;color:#526071}.resourceFields{display:flex;flex-direction:column;gap:16px;min-height:0;overflow:auto;padding:6px;scrollbar-width:thin;scrollbar-color:#aeb8bd #DFE6E9}.resourceFields>label{font-size:14px}.resourceFields .formatOverlay{z-index:5000}.resourceFooter{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #c4c4c4;padding-top:12px;flex:none}.main .resourceFooter button{min-height:36px;font-size:14px;color:var(--green);padding:6px 18px}.resourceFooter small{flex:1}@media(max-width:600px){.resourceCard{flex-wrap:wrap}.resourceActions{margin-left:auto}.resourceDialog{padding:14px}.resourceOverlay{padding:10px}}
+
+/* Step 4: single-dialog content chooser and library tab. */
+.shell .resourceDialog .inlineFormatDialog{width:100%;max-height:none;overflow:visible;padding:8px 0;box-shadow:none;background:transparent;border:0;}
+.shell .resourceDialog .libraryChoices{display:grid;gap:10px;padding:8px 2px;}
+.shell .resourceDialog .libraryChoices button{display:flex;justify-content:flex-start;text-align:left;white-space:normal;overflow-wrap:anywhere;min-height:42px;gap:10px;}
+
+/* Step 1: unified template customisation only. */
+.stepBody[data-step="0"] .templateCustomPanel{display:grid;gap:16px;padding:20px;border-radius:12px;box-shadow:var(--small);min-width:0}
+.stepBody[data-step="0"] .templateCustomPanel h3,.stepBody[data-step="0"] .templateCustomPanel h4{margin:0;font-size:16px;line-height:24px}
+.stepBody[data-step="0"] .templateCustomPanel p{font-size:14px;color:#526071}
+.stepBody[data-step="0"] .templateCustomGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.main .stepBody[data-step="0"] .templateCustomGrid label{font-weight:400;font-size:14px}
+.main .stepBody[data-step="0"] .templateCustomGrid input,.main .stepBody[data-step="0"] .templateCustomGrid .trigger{min-height:44px;padding:10px 14px;font-size:14px}
+.stepBody[data-step="0"] .templateHierarchyPreview{padding:10px 14px;border:1px solid var(--blue);border-radius:6px;color:var(--blue);font-size:14px;overflow-wrap:anywhere}
+@container(max-width:650px){.stepBody[data-step="0"] .templateCustomGrid{grid-template-columns:1fr}}
+
+/* Unified template hierarchy controls — scoped to the existing Step 4. */
+.templateStructureConfig{display:grid;gap:16px;margin:16px 0 20px;padding:18px;border-radius:10px;background:var(--bg);box-shadow:var(--small);min-width:0}
+.templateStructureConfig h3{margin:0;font-size:15px;font-weight:600;color:#2F3547}
+.templateStructureControls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;align-items:start}
+.templateStructureControls>label{min-width:0;display:flex;flex-direction:column;gap:7px;font-size:13px;color:#2F3547}
+.templateStructureControls input{box-sizing:border-box;width:100%;min-width:0}
+.templateStructureConfig .templateHierarchyPreview{margin:0;padding:10px 12px;overflow-wrap:anywhere;font-size:13px;line-height:1.5;border-radius:6px;box-shadow:var(--inset);color:#2F3547}
+.structureGenerator{padding:12px;border-radius:7px;background:var(--bg);box-shadow:var(--small);min-width:0}
+.structureGenerator summary{font-size:13px;font-weight:600;color:#2F3547;cursor:pointer;padding:2px 0}
+.structureGenerator[open] summary{margin-bottom:14px}
+.structureGeneratorFooter{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap}
+.structureGeneratorFooter small,.structureGenerator>small{font-size:12px;color:#526071;line-height:1.5}
+.structureGeneratorFooter button{flex:none;border:0;border-radius:6px;padding:9px 14px;color:#2D4CC8;background:var(--bg);box-shadow:var(--small);cursor:pointer}
+.structureGeneratorFooter button:active:not(:disabled){box-shadow:var(--inset)}
+.structureGeneratorFooter button:disabled{cursor:not-allowed;opacity:.55}
+@media(max-width:640px){.templateStructureConfig{padding:12px}.templateStructureControls{grid-template-columns:1fr}.structureGeneratorFooter{align-items:flex-start}}
+
+/* Drag and drop: scoped to metadata customization and structure handles. */
+.metadataLayoutToolbar{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;min-width:0}
+.metadataLayoutToolbar>p{flex:1;min-width:140px;font-size:13px;line-height:20px}
+.metadataLayoutToolbar>div{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.main .metadataLayoutToolbar button{min-height:36px;padding:7px 12px;font-size:14px;line-height:20px;font-weight:600;color:var(--blue);box-shadow:var(--small)}
+.main .metadataLayoutToolbar button:hover:not(:disabled){box-shadow:var(--inset);color:var(--blue)}
+.metadataWide,.metadataItem[data-wide=true]{grid-column:1/-1}
+.metadataItem{position:relative;min-width:0;align-self:start;display:flex;flex-direction:column;gap:6px}
+.metadataItem[data-drop=true]{outline:2px dashed var(--blue);outline-offset:4px;border-radius:7px}
+.metadataControls{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex-wrap:wrap}
+.main .metadataControls button{display:grid;place-items:center;flex:0 0 24px;width:24px;height:25px;min-height:25px;padding:0;font:600 14px/1 'Segoe UI',Inter,Arial,sans-serif;border:0;border-radius:5px;background:var(--bg);color:var(--blue);box-shadow:var(--small)}
+.main .metadataControls button:hover:not(:disabled){box-shadow:var(--inset);color:var(--blue)}
+.main .metadataControls .metadataGrip{margin-right:auto;color:#526071;cursor:grab;user-select:none;touch-action:none}
+.main .metadataControls .metadataGrip:active{cursor:grabbing}
+.main .metadataControls button:disabled{opacity:.35;cursor:not-allowed}
+.main .structureTree button.treeGrip{display:grid;place-items:center;padding:0;min-height:29px;height:29px;border:0;border-radius:4px;background:transparent;box-shadow:none;color:#526071;cursor:grab;user-select:none;touch-action:none}
+.main .structureTree button.treeGrip:hover:not(:disabled){color:var(--blue);box-shadow:var(--inset)}
+.main .structureTree button.treeGrip:active:not(:disabled){cursor:grabbing}
+.main .structureTree button.treeGrip:disabled{cursor:not-allowed}
+.treeRow[data-dragging=true]{opacity:.55}
+
+/* Step 2: permanent metadata grips beside field labels, without resizing inputs. */
+.stepBody[data-step='1'] .metadataItem{display:block;min-width:0;position:relative;isolation:auto}
+.stepBody[data-step='1'] .metadataLabelText{display:block;min-width:0;padding-right:32px;overflow-wrap:anywhere}
+.stepBody[data-step='1'] .metadataControls{position:absolute;top:0;right:0;z-index:2;display:block;width:25px;height:25px}
+.main .stepBody[data-step='1'] .metadataControls .metadataGrip{width:25px;height:25px;min-height:25px;display:grid;place-items:center;margin:0;color:#2D4CC8;cursor:grab;box-shadow:var(--small);border-radius:5px;touch-action:none}
+.main .stepBody[data-step='1'] .metadataControls .metadataGrip:active{cursor:grabbing}
+.main .stepBody[data-step='1'] .metadataControls .metadataGrip:disabled{cursor:not-allowed}
+.stepBody[data-step='1'] .metadataItem:has(.metadataMoveMenu){z-index:45}
+.stepBody[data-step='1'] .metadataMoveMenu{position:absolute;top:calc(100% + 5px);right:0;z-index:46;width:150px;padding:6px;display:grid;gap:4px;border-radius:8px;background:var(--bg);box-shadow:var(--raised)}
+.main .stepBody[data-step='1'] .metadataMoveMenu button{width:100%;height:auto;min-height:30px;display:flex;justify-content:flex-start;padding:6px 8px;font-size:13px;line-height:18px;text-align:left;box-shadow:none}
+.main .stepBody[data-step='1'] .metadataMoveMenu button:hover:not(:disabled){box-shadow:var(--inset)}
+.main .stepBody[data-step='1']>.metadataItem>label{font-weight:400;gap:6px}
+.main .stepBody[data-step='1'] .metadataItem>.courseNameField{grid-column:auto}
+.main .stepBody[data-step='1'] .metadataLayoutToolbar button:disabled{opacity:.5;cursor:not-allowed}
+
+/* Step 2 only — responsive, order-preserving metadata layout after any field move.
+   Flexible rows expand to fill the available width when a full-width field
+   interrupts a row. The DOM/drag order is never visually rearranged. */
+.stepBody[data-step="1"] :is(.metaGrid,.extendedGrid,.syllabusGrid):has(>.metadataItem){
+  --metadata-column-min:220px;
+  --metadata-column-basis:calc((100% - 32px)/3);
+  display:flex;
+  flex-wrap:wrap;
+  align-items:stretch;
+  column-gap:16px;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+}
+.stepBody[data-step="1"] .syllabusGrid:has(>.metadataItem){
+  --metadata-column-basis:calc((100% - 16px)/2);
+}
+.stepBody[data-step="1"] :is(.metaGrid,.extendedGrid,.syllabusGrid)>.metadataItem{
+  flex:1 1 max(var(--metadata-column-min,220px),var(--metadata-column-basis,100%));
+  align-self:stretch;
+  min-width:0;
+  max-width:100%;
+  width:auto;
+}
+/* Editors, multiline fields and wrapping tag chips must occupy their own row. */
+.stepBody[data-step="1"] :is(.metaGrid,.extendedGrid,.syllabusGrid)>.metadataItem:is([data-wide="true"],:has(.summaryEditor),:has(.tagField)){
+  flex:0 0 100%;
+  width:100%;
+}
+/* Summary can also be rendered outside the field grid when it is last. */
+.stepBody[data-step="1"]>.metadataItem{
+  width:100%;
+  max-width:100%;
+  align-self:stretch;
+}
+.stepBody[data-step="1"] .metadataItem{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  max-width:100%;
+}
+.stepBody[data-step="1"] .metadataItem>div:not(.metadataControls){
+  display:flex;
+  flex-direction:column;
+  flex:1 1 auto;
+  width:100%;
+  min-width:0;
+}
+.main .stepBody[data-step="1"] .metadataItem label{
+  flex:1 1 auto;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+}
+.stepBody[data-step="1"] .metadataLabelText{
+  min-height:25px;
+  width:100%;
+  line-height:24px;
+  overflow-wrap:anywhere;
+}
+/* A wrapped course name or selected option can grow naturally; neighbouring
+   controls fill the remaining row height instead of leaving uneven edges. */
+.main .stepBody[data-step="1"] .metadataItem label>:is(input,textarea,.drop,.tagField,.summaryEditor){
+  flex:1 1 auto;
+  min-width:0;
+  max-width:100%;
+  width:100%;
+}
+.main .stepBody[data-step="1"] .metadataItem label>input{
+  min-height:44px;
+}
+.main .stepBody[data-step="1"] .metadataItem label>.drop{
+  display:flex;
+  flex-direction:column;
+}
+.main .stepBody[data-step="1"] .metadataItem label>.drop>.trigger{
+  flex:1 1 auto;
+  width:100%;
+  min-height:44px;
+  height:auto;
+  min-width:0;
+}
+.main .stepBody[data-step="1"] .metadataItem .triggerText{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.main .stepBody[data-step="1"] .metadataItem .summaryEditor{
+  align-self:stretch;
+  min-width:0;
+  width:100%;
+  max-width:100%;
+}
+.main .stepBody[data-step="1"] .metadataItem .summaryEditor textarea{
+  width:100%;
+  min-height:104px;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+.stepBody[data-step="1"] .metadataItem .summaryTools{
+  min-width:0;
+  max-width:100%;
+  flex-wrap:wrap;
+}
+.stepBody[data-step="1"] .metadataItem .tagField{
+  width:100%;
+  min-height:44px;
+  max-width:100%;
+  align-content:flex-start;
+}
+.stepBody[data-step="1"] .metadataItem .tagField button{
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+
+/* Step 6 only: learner ratings and feedback settings. */
+.feedbackSettings{display:grid;gap:16px;min-width:0}
+.feedbackOption{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;border-radius:8px;box-shadow:var(--small)}
+.feedbackOption>div{display:grid;gap:4px;min-width:0}
+.feedbackOption small,.feedbackSurvey small{font-size:13px;line-height:20px;color:#526071}
+.main .feedbackSwitch{position:relative;flex:0 0 48px;width:48px;height:26px;min-height:26px;padding:0;border-radius:20px;box-shadow:var(--inset);background:var(--bg)}
+.feedbackSwitch span{position:absolute;left:4px;top:4px;width:18px;height:18px;border-radius:50%;background:#89959d;transition:transform .18s ease,background .18s ease}
+.feedbackSwitch[aria-checked="true"] span{transform:translateX(22px);background:var(--blue)}
+.feedbackSurvey{display:grid;gap:8px;min-width:0;max-width:100%}
+.main .feedbackSurvey label{display:block;font-weight:400}
+.feedbackSurvey .drop{margin-top:8px}
+.feedbackRequired{color:#B32638}
+.main .feedbackHint{font-size:13px;line-height:20px;color:#526071;padding:12px 14px;border-radius:8px;box-shadow:var(--inset)}
+@media(prefers-reduced-motion:reduce){.feedbackSwitch span{transition:none}}
+
+/* Topic completion configuration: scoped to the existing course structure. */
+.shell .topicFields .completionThresholdField{min-width:0;width:100%}
+.shell .topicFields .completionRuleHint,
+.shell .topicFields .completionRuleError{grid-column:1/-1;display:block;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.shell .topicFields .completionRuleHint{color:#526071}
+.shell .completionRuleError{color:#B32638}
+.shell .topicFields input[aria-invalid="true"]{outline:1px solid #B32638}
+.completionReviewText{display:block;color:#526071;font-size:12px;line-height:1.5;margin:3px 0 6px;overflow-wrap:anywhere}
+.shell .h5pPackageStatus,.shell .h5pReview{
+ display:grid;gap:10px;min-width:0;padding:14px;border-radius:8px;background:var(--bg);box-shadow:var(--inset)
+}
+.shell .h5pPackageStatus strong,.shell .h5pReviewHeader strong{color:#218252;font-size:14px}
+.shell .h5pPackageStatus small{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.shell .h5pReviewHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.shell .h5pReviewHeader span{font-weight:600;color:#2F3547}
+.shell .h5pReview dl{display:grid;grid-template-columns:minmax(110px,1fr) minmax(0,2fr);gap:10px 16px;margin:0;font-size:14px}
+.shell .h5pReview dt{color:#526071;font-weight:600;overflow-wrap:anywhere}
+.shell .h5pReview dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.shell .h5pRuntimeNote{font-size:13px;line-height:1.5;color:#526071}
+@media(max-width:480px){.shell .h5pReview dl{grid-template-columns:1fr;gap:4px}.shell .h5pReview dd{margin-bottom:8px}}
